@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRIND | My Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --bg:#0a1128; --card:#111a3a; --green:#22c55e; --text:#e8ecf8; --muted:#9aa5c7; }
+body { font-family:'Poppins',sans-serif; background-color:var(--bg); color:var(--text); line-height:1.6; }
+#site-header { display:flex; justify-content:space-between; align-items:center; padding:16px 32px; background-color:var(--card); border-bottom:2px solid var(--green); }
+.logo { font-family:'Bebas Neue',sans-serif; font-size:2.2rem; letter-spacing:3px; color:var(--green); }
+nav ul { list-style:none; display:flex; gap:20px; }
+nav a { color:var(--text); text-decoration:none; font-weight:600; }
+nav a:hover { color:var(--green); }
+main { max-width:800px; margin:30px auto; padding:0 16px; }
+.card { background-color:var(--card); border:1px solid rgba(34,197,94,.25); border-radius:12px; padding:24px; margin-bottom:24px; }
+h2 { color:var(--green); margin-bottom:12px; }
+h3 { margin:16px 0 8px; }
+#about { display:flex; gap:24px; align-items:center; }
+.avatar img { width:150px; height:150px; border-radius:50%; border:4px solid var(--green); object-fit:cover; }
+.avatar figcaption { text-align:center; margin-top:8px; color:var(--muted); font-size:.9rem; }
+.highlight { margin-top:10px; color:var(--green); font-weight:600; }
+table { width:100%; border-collapse:collapse; }
+th, td { padding:10px; text-align:left; }
+thead { background-color:var(--green); color:var(--bg); }
+tbody tr:nth-child(even) { background-color:rgba(255,255,255,.04); }
+.goal-list { list-style:none; }
+.goal-list li { padding:8px 0; border-bottom:1px dashed rgba(255,255,255,.12); }
+.goal-list li::before { content:"✔ "; color:var(--green); }
+ol { margin-left:20px; color:var(--muted); }
+.quote { text-align:center; font-style:italic; border-left:5px solid var(--green); }
+a[href^="mailto"] { color:var(--green); }
+footer { text-align:center; padding:20px; color:var(--muted); border-top:1px solid rgba(255,255,255,.1); }
+@media (max-width:600px) {
+  #site-header { flex-direction:column; gap:10px; }
+  #about { flex-direction:column; text-align:center; }
+}
+</style>
+</head>
+<body>
+  <header id="site-header">
+    <h1 class="logo">GRIND</h1>
+    <nav>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#stats">Stats</a></li>
+        <li><a href="#goals">Goals</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <section id="about" class="card">
+      <figure class="avatar">
+        <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Crect width='150' height='150' fill='%23111a3a'/%3E%3Ccircle cx='75' cy='58' r='26' fill='%2322c55e'/%3E%3Cpath d='M25 135c6-32 30-44 50-44s44 12 50 44z' fill='%2322c55e'/%3E%3C/svg%3E" alt="Profile photo">
+        <figcaption>Fitness Enthusiast</figcaption>
+      </figure>
+      <article>
+        <h2>About Me</h2>
+        <p>I am a beginner lifter who loves tracking every workout. My aim is to get <strong>stronger</strong> every week and build a healthy daily routine.</p>
+        <p class="highlight">Train hard. Eat well. Stay consistent.</p>
+      </article>
+    </section>
+    <section id="stats" class="card">
+      <h2>My Stats</h2>
+      <table>
+        <thead><tr><th>Detail</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Age</td><td>20 years</td></tr>
+          <tr><td>Height</td><td>170 cm</td></tr>
+          <tr><td>Weight</td><td>65 kg</td></tr>
+          <tr><td>Training Level</td><td>Beginner</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="goals" class="card">
+      <h2>My Goals</h2>
+      <ul class="goal-list">
+        <li>Workout 5 days a week</li>
+        <li>Reach 70 kg bodyweight</li>
+        <li>Eat 120 g protein daily</li>
+        <li>Drink 3 litres of water daily</li>
+      </ul>
+      <h3>Weekly Plan</h3>
+      <ol>
+        <li>Monday - Push</li>
+        <li>Tuesday - Pull</li>
+        <li>Wednesday - Legs</li>
+      </ol>
+    </section>
+    <aside class="card quote"><p>"The only bad workout is the one that didn't happen."</p></aside>
+    <section id="contact" class="card">
+      <h2>Contact</h2>
+      <p>Email: <a href="mailto:example@mail.com">example@mail.com</a></p>
+      <p>Location: Madurai, Tamil Nadu</p>
+    </section>
+  </main>
+  <footer><p>&copy; 2026 GRIND. All rights reserved.</p></footer>
+</body>
+</html>
