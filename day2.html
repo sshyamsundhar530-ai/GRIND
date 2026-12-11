@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>GRIND REBUILD</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #101820;
+    color: white;
+}
+
+header {
+    background: #182b22;
+    text-align: center;
+    padding: 25px;
+}
+
+header h1 {
+    color: #35e88a;
+    font-size: 32px;
+}
+
+header p {
+    margin-top: 8px;
+}
+
+.container {
+    width: 85%;
+    margin: 40px auto;
+}
+
+h2 {
+    color: #35e88a;
+    margin-bottom: 20px;
+}
+
+button {
+    background: #35e88a;
+    color: #101820;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #20c976;
+}
+
+.food-list {
+    display: grid;
+    grid-template-columns:
+    repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.food-card {
+    background: #1d303a;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #35e88a;
+}
+
+.food-card h3 {
+    color: #35e88a;
+    margin-bottom: 12px;
+}
+
+.status {
+    margin-top: 20px;
+    color: #35e88a;
+}
+
+footer {
+    background: #182b22;
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>GRIND REBUILD</h1>
+    <p>Smart Fitness Tracking System</p>
+</header>
+
+<div class="container">
+
+    <h2>Nutrition Dashboard</h2>
+
+    <p>Day 2 - JSON and JavaScript Practice</p>
+
+    <br>
+
+    <button onclick="loadFoods()">
+        LOAD FOOD DATA
+    </button>
+
+    <div class="status" id="status">
+        Click the button to view food details.
+    </div>
+
+    <div class="food-list" id="foodList"></div>
+
+</div>
+
+<footer>
+    <p>GRIND REBUILD | Created by Prabukumar</p>
+</footer>
+
+<script>
+
+// JSON DATA
+const foodData = `{
+    "foods": [
+        {"id":1,"name":"Apple","calories":95},
+        {"id":2,"name":"Banana","calories":105},
+        {"id":3,"name":"Orange","calories":62},
+        {"id":4,"name":"Egg","calories":78},
+        {"id":5,"name":"Milk","calories":120},
+        {"id":6,"name":"Rice","calories":200},
+        {"id":7,"name":"Carrot","calories":41},
+        {"id":8,"name":"Chicken","calories":165}
+    ]
+}`;
+
+// LOAD FOOD FUNCTION
+function loadFoods() {
+
+    const data = JSON.parse(foodData);
+
+    let output = "";
+
+    data.foods.forEach(function(food) {
+
+        output += `
+            <div class="food-card">
+                <h3>${food.name}</h3>
+                <p>Food ID: ${food.id}</p>
+                <p>Calories: ${food.calories} kcal</p>
+            </div>
+        `;
+
+    });
+
+    document.getElementById("foodList").innerHTML = output;
+
+    document.getElementById("status").innerText =
+        "Successfully loaded " + data.foods.length + " food items!";
+
+}
+
+</script>
+
+</body>
+</html>
