@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRIND - Predictive Fitness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--card:#12121e;--line:#26263a;--tx:#ececf4;--mu:#8a8aa3;--ac:#4dd6c8;--warn:#ffb347}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 Barlow,system-ui,sans-serif;padding-bottom:84px}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1,h2{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.02em}
+h1{font-size:30px}h2{font-size:24px;margin-bottom:12px}
+.sub{color:var(--mu);font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lab{color:var(--mu);font-size:13px}.big{font:700 28px 'Barlow Condensed',sans-serif}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac)}
+input,button{font:inherit;color:var(--tx)}
+input[type=text],input[type=number]{width:100%;background:#0c0c16;border:1px solid var(--line);border-radius:8px;padding:9px;margin:4px 0 8px}
+button{background:var(--ac);color:#04201d;border:0;border-radius:8px;padding:9px 14px;font-weight:500;cursor:pointer}
+button.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,nav button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.item button{flex:none;padding:2px 9px;background:transparent;color:var(--mu);border:1px solid var(--line)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center}
+nav div{display:flex;width:100%;max-width:520px}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:14px 2px;font-size:13px}
+nav button.on{color:var(--ac);border-top:2px solid var(--ac);font-weight:500}
+section{display:none}section.on{display:block}
+.alert{border-color:var(--warn);color:var(--warn)}
+.ok{border-color:var(--ac)}
+ul{padding-left:18px}li{margin:3px 0}
+input[type=range]{width:100%;accent-color:var(--ac);margin:6px 0 12px}
+svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<main>
+<h1>GRIND</h1>
+<p class="sub">Log it. Forecast it. Fix the plateau.</p>
+
+<section id="home" class="on">
+  <h2>Dashboard</h2>
+  <div class="grid">
+    <div class="card"><div class="lab">Weight</div><div class="big" id="dW">--</div></div>
+    <div class="card"><div class="lab">Log streak</div><div class="big" id="dS">0 days</div></div>
+  </div>
+  <div class="card"><div class="lab">Calories today</div><div class="big" id="dK">0 / 0</div><div class="bar"><i id="bK" style="width:0"></i></div></div>
+  <div class="card"><div class="lab">Protein today</div><div class="big" id="dP">0 / 0 g</div><div class="bar"><i id="bP" style="width:0"></i></div></div>
+  <div class="card" id="dI"></div>
+</section>
+
+<section id="log">
+  <h2>Log</h2>
+  <div class="card">
+    <div class="lab">Food</div>
+    <input type="text" id="fN" placeholder="Chicken and rice">
+    <div class="row"><input type="number" id="fK" placeholder="kcal" min="0"><input type="number" id="fP" placeholder="protein g" min="0"></div>
+    <button id="addF">Add food</button>
+    <div id="fL" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <div class="lab">Bodyweight (kg)</div>
+    <div class="row"><input type="number" id="wV" placeholder="78.4" step="0.1" min="20"><button id="addW">Save weight</button></div>
+  </div>
+  <div class="card">
+    <div class="lab">Daily targets</div>
+    <div class="row"><input type="number" id="gK" placeholder="kcal"><input type="number" id="gP" placeholder="protein g"><input type="number" id="gT" placeholder="goal kg" step="0.1"></div>
+    <button class="ghost" id="saveG">Save targets</button>
+  </div>
+  <button class="ghost" id="demo">Load 28 days of demo data</button>
+  <button class="ghost" id="clear" style="margin-left:6px">Clear all</button>
+</section>
+
+<section id="fc">
+  <h2>Forecast</h2>
+  <div class="card" id="fcChart"></div>
+  <div class="grid">
+    <div class="card"><div class="lab">Rate</div><div class="big" id="fR">--</div></div>
+    <div class="card"><div class="lab">Goal date</div><div class="big" id="fG">--</div></div>
+  </div>
+  <p class="sub" id="fN2"></p>
+</section>
+
+<section id="pl">
+  <h2>Plateau</h2>
+  <div class="card" id="plS"></div>
+  <div class="card" id="plC"></div>
+  <button id="toWI">Try a fix in What-if</button>
+</section>
+
+<section id="wi">
+  <h2>What-if</h2>
+  <div class="card">
+    <div class="lab">Daily calories: <b id="vK"></b></div><input type="range" id="sK" min="1200" max="4500" step="50">
+    <div class="lab">Daily protein: <b id="vP"></b></div><input type="range" id="sP" min="40" max="300" step="5">
+    <div class="lab">Training days per week: <b id="vT"></b></div><input type="range" id="sT" min="0" max="7" step="1">
+  </div>
+  <div class="grid">
+    <div class="card"><div class="lab">Baseline in 8 weeks</div><div class="big" id="wB">--</div></div>
+    <div class="card"><div class="lab">Scenario in 8 weeks</div><div class="big" id="wS">--</div></div>
+  </div>
+  <div class="card" id="wN"></div>
+  <button class="ghost" id="wR">Reset sliders</button>
+</section>
+</main>
+
+<nav><div>
+  <button data-t="home" class="on">Home</button><button data-t="log">Log</button><button data-t="fc">Forecast</button><button data-t="pl">Plateau</button><button data-t="wi">What-if</button>
+</div></nav>
+
+<script>
+const KEY='grind-predictive-v1';
+const $=s=>document.querySelector(s);
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+S=S||{w:[],f:[],g:{kcal:2500,p:150,target:75}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const iso=d=>d.toISOString().slice(0,10);
+const today=()=>iso(new Date());
+const dn=s=>Math.round(new Date(s)/864e5);
+const ago=d=>dn(today())-dn(d);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KCAL_PER_KG=7700;
+
+function reg(p){
+  const n=p.length;if(n<2)return null;
+  const mx=p.reduce((a,b)=>a+b.x,0)/n,my=p.reduce((a,b)=>a+b.y,0)/n;
+  let sxx=0,sxy=0;p.forEach(q=>{sxx+=(q.x-mx)**2;sxy+=(q.x-mx)*(q.y-my)});
+  if(!sxx)return null;
+  const m=sxy/sxx,b=my-m*mx;
+  const sd=Math.sqrt(p.reduce((a,q)=>a+(q.y-(m*q.x+b))**2,0)/Math.max(1,n-2));
+  return{m,b,sd};
+}
+const weights=days=>S.w.filter(r=>ago(r.d)<days).sort((a,b)=>a.d<b.d?-1:1).map(r=>({x:-ago(r.d),y:r.v}));
+const dayTotals=()=>{const o={};S.f.forEach(r=>{o[r.d]=o[r.d]||{k:0,p:0};o[r.d].k+=r.k;o[r.d].p+=r.p});return o};
+function avgIntake(days){
+  const t=dayTotals(),ks=Object.keys(t).filter(d=>ago(d)<days);
+  if(!ks.length)return null;
+  return{k:ks.reduce((a,d)=>a+t[d].k,0)/ks.length,p:ks.reduce((a,d)=>a+t[d].p,0)/ks.length,n:ks.length};
+}
+const latest=()=>S.w.length?[...S.w].sort((a,b)=>a.d<b.d?-1:1).slice(-1)[0].v:null;
+const fmt=(v,d=1)=>v==null?'--':v.toFixed(d);
+
+function streak(){
+  const t=dayTotals();let n=0,d=new Date();
+  if(!t[iso(d)])d.setDate(d.getDate()-1);
+  while(t[iso(d)]){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+
+function renderHome(){
+  const t=dayTotals()[today()]||{k:0,p:0},g=S.g;
+  $('#dW').textContent=latest()?fmt(latest())+' kg':'--';
+  $('#dS').textContent=streak()+' days';
+  $('#dK').textContent=Math.round(t.k)+' / '+g.kcal;
+  $('#dP').textContent=Math.round(t.p)+' / '+g.p+' g';
+  $('#bK').style.width=Math.min(100,t.k/g.kcal*100)+'%';
+  $('#bP').style.width=Math.min(100,t.p/g.p*100)+'%';
+  const r=reg(weights(14)),box=$('#dI');
+  if(!r||weights(14).length<4){box.className='card';box.innerHTML='<b>Insight</b><br><span class="lab">Log your weight 4 times in 14 days to unlock forecasts and plateau checks.</span>';}
+  else if(Math.abs(r.m*14)<0.3){box.className='card alert';box.innerHTML='<b>Plateau detected</b><br>Your weight has been flat for 14 days. Open Plateau for likely causes.';}
+  else{box.className='card ok';box.innerHTML='<b>On track</b><br>Trend: '+fmt(r.m*7,2)+' kg per week.';}
+}
+
+function renderLog(){
+  const rows=S.f.map((r,i)=>({...r,i})).filter(r=>r.d===today());
+  $('#fL').innerHTML=rows.length?rows.map(r=>'<div class="item"><span>'+esc(r.n)+' <span class="lab">'+r.k+' kcal, '+r.p+' g</span></span><button data-del="'+r.i+'" aria-label="Delete '+esc(r.n)+'">x</button></div>').join(''):'<span class="lab">Nothing logged today. Add your first meal.</span>';
+  $('#gK').value=S.g.kcal;$('#gP').value=S.g.p;$('#gT').value=S.g.target;
+}
+
+function chart(hist,r,future){
+  const W=340,H=190,pad=28,x0=-28,x1=future;
+  const pts=hist.map(p=>p.y);
+  const proj=[],band=[];
+  for(let x=0;x<=x1;x+=x1/8){const y=r.m*x+r.b;proj.push([x,y]);band.push([x,y,r.sd*1.5+Math.abs(x)*0.01])}
+  const all=pts.concat(band.flatMap(b=>[b[1]-b[2],b[1]+b[2]]),[S.g.target]);
+  const lo=Math.min(...all)-.5,hi=Math.max(...all)+.5;
+  const X=x=>pad+(x-x0)/(x1-x0)*(W-pad-8),Y=y=>H-pad-(y-lo)/(hi-lo)*(H-pad-12);
+  const up=band.map(b=>X(b[0])+','+Y(b[1]+b[2])).join(' '),dn_=band.slice().reverse().map(b=>X(b[0])+','+Y(b[1]-b[2])).join(' ');
+  const line=hist.map(p=>X(p.x)+','+Y(p.y)).join(' ');
+  const pr=proj.map(p=>X(p[0])+','+Y(p[1])).join(' ');
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Weight history and 8 week forecast">'+
+   '<polygon points="'+up+' '+dn_+'" fill="#4dd6c8" opacity=".15"/>'+
+   '<line x1="'+X(0)+'" x2="'+X(0)+'" y1="8" y2="'+(H-pad)+'" stroke="#26263a" stroke-dasharray="3 3"/>'+
+   '<line x1="'+pad+'" x2="'+(W-8)+'" y1="'+Y(S.g.target)+'" y2="'+Y(S.g.target)+'" stroke="#ffb347" stroke-dasharray="2 4"/>'+
+   '<text x="'+(W-10)+'" y="'+(Y(S.g.target)-4)+'" fill="#ffb347" font-size="11" text-anchor="end">goal '+S.g.target+'</text>'+
+   '<polyline points="'+line+'" fill="none" stroke="#ececf4" stroke-width="2"/>'+
+   '<polyline points="'+pr+'" fill="none" stroke="#4dd6c8" stroke-width="2" stroke-dasharray="5 4"/>'+
+   '<text x="'+pad+'" y="'+(H-8)+'" fill="#8a8aa3" font-size="11">28 days ago</text>'+
+   '<text x="'+X(0)+'" y="'+(H-8)+'" fill="#8a8aa3" font-size="11" text-anchor="middle">today</text>'+
+   '<text x="'+(W-8)+'" y="'+(H-8)+'" fill="#8a8aa3" font-size="11" text-anchor="end">+8 wks</text>'+
+   '<text x="2" y="'+Y(hi-.5)+'" fill="#8a8aa3" font-size="11">'+fmt(hi-.5)+'</text>'+
+   '<text x="2" y="'+Y(lo+.5)+'" fill="#8a8aa3" font-size="11">'+fmt(lo+.5)+'</text></svg>';
+}
+
+function renderForecast(){
+  const h=weights(28),r=reg(h);
+  if(!r||h.length<5){$('#fcChart').innerHTML='<b>Not enough data</b><br><span class="lab">Save at least 5 weights over the last 28 days, or load the demo data on the Log tab.</span>';$('#fR').textContent='--';$('#fG').textContent='--';$('#fN2').textContent='';return}
+  $('#fcChart').innerHTML=chart(h,r,56);
+  $('#fR').textContent=(r.m*7>=0?'+':'')+fmt(r.m*7,2)+' kg/wk';
+  const cur=r.b,tg=S.g.target,need=tg-cur;
+  let g='--';
+  if(Math.abs(r.m)>0.002&&need/r.m>0&&need/r.m<730){const d=new Date();d.setDate(d.getDate()+Math.round(need/r.m));g=d.toLocaleDateString(undefined,{day:'numeric',month:'short'})}
+  else if(Math.abs(need)<0.3)g='Reached';
+  $('#fG').textContent=g;
+  $('#fN2').textContent='Linear trend from '+h.length+' weigh-ins. Shaded band shows the uncertainty. Forecasts are estimates, not guarantees.';
+}
+
+function renderPlateau(){
+  const h=weights(14),r=reg(h),a=avgIntake(14),box=$('#plS'),c=$('#plC');
+  if(!r||h.length<4){box.className='card';box.innerHTML='<b>Not enough data</b><br><span class="lab">Log 4 or more weights in the last 14 days.</span>';c.innerHTML='';return}
+  const chg=r.m*14,flat=Math.abs(chg)<0.3;
+  box.className='card '+(flat?'alert':'ok');
+  box.innerHTML=flat?'<b>Plateau detected</b><br>Change over 14 days: '+fmt(chg,2)+' kg':'<b>No plateau</b><br>Change over 14 days: '+fmt(chg,2)+' kg';
+  const causes=[];
+  if(a){
+    if(a.k<S.g.kcal*0.9)causes.push('Calories average '+Math.round(a.k)+', below your '+S.g.kcal+' target. Your body may have adapted.');
+    if(a.p<S.g.p*0.9)causes.push('Protein averages '+Math.round(a.p)+' g, below your '+S.g.p+' g target.');
+    if(a.n<10)causes.push('You logged food on only '+a.n+' of 14 days, so the data is patchy.');
+  }else causes.push('No food logs in the last 14 days.');
+  if(!causes.length)causes.push('Intake looks on target. Consider training volume, sleep or a deload week.');
+  c.innerHTML='<b>'+(flat?'Likely causes':'Notes')+'</b><ul>'+causes.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(flat?'<b>Suggested actions</b><ul><li>Change calories by 150 to 250 kcal.</li><li>Take a deload week, then raise volume.</li><li>Change your rep range.</li></ul>':'');
+}
+
+function wiBase(){
+  const a=avgIntake(14),r=reg(weights(28)),k=a?a.k:S.g.kcal;
+  const slope=r?r.m:0,maint=k-slope*KCAL_PER_KG;
+  return{k,p:a?a.p:S.g.p,maint,slope,w:latest()||75};
+}
+function resetSliders(){const b=wiBase();$('#sK').value=Math.round(b.k/50)*50;$('#sP').value=Math.round(b.p/5)*5;$('#sT').value=4;renderWI()}
+function renderWI(){
+  const b=wiBase(),k=+$('#sK').value,p=+$('#sP').value,t=+$('#sT').value;
+  $('#vK').textContent=k+' kcal';$('#vP').textContent=p+' g';$('#vT').textContent=t;
+  const base=b.w+b.slope*56;
+  const bal=k-(b.maint+(t-4)*150);
+  const scen=b.w+bal*56/KCAL_PER_KG;
+  $('#wB').textContent=fmt(base)+' kg';$('#wS').textContent=fmt(scen)+' kg';
+  const d=scen-base,perKg=p/b.w;
+  $('#wN').innerHTML='Scenario is <b>'+(d>=0?'+':'')+fmt(d)+' kg</b> versus baseline. Estimated maintenance: '+Math.round(b.maint)+' kcal/day.'+
+   (perKg<1.6?'<br><span style="color:var(--warn)">Protein is '+fmt(perKg,2)+' g per kg. Aim for 1.6 g per kg or more to protect muscle.</span>':'');
+}
+
+function show(t){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  scrollTo(0,0);renderAll();
+}
+function renderAll(){renderHome();renderLog();renderForecast();renderPlateau();renderWI()}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+$('#addF').onclick=()=>{
+  const n=$('#fN').value.trim(),k=+$('#fK').value,p=+$('#fP').value||0;
+  if(!n||!(k>=0)||$('#fK').value===''){alert('Enter a food name and calories.');return}
+  S.f.push({d:today(),n,k,p});save();$('#fN').value=$('#fK').value=$('#fP').value='';renderAll();
+};
+$('#fL').onclick=e=>{const i=e.target.dataset.del;if(i!==undefined){S.f.splice(+i,1);save();renderAll()}};
+$('#addW').onclick=()=>{
+  const v=+$('#wV').value;if(!(v>20)){alert('Enter a weight in kg.');return}
+  S.w=S.w.filter(r=>r.d!==today());S.w.push({d:today(),v});save();$('#wV').value='';renderAll();
+};
+$('#saveG').onclick=()=>{S.g={kcal:+$('#gK').value||2500,p:+$('#gP').value||150,target:+$('#gT').value||75};save();renderAll()};
+$('#demo').onclick=()=>{
+  S.w=[];S.f=[];
+  for(let i=27;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);const ds=iso(d),idx=27-i;
+    const base=idx<14?80-idx*0.09:78.8;
+    S.w.push({d:ds,v:+(base+Math.sin(idx*1.7)*0.15).toFixed(1)});
+    S.f.push({d:ds,n:'Breakfast',k:650,p:35},{d:ds,n:'Lunch',k:850,p:50},{d:ds,n:'Dinner',k:750+(idx%5)*20,p:40});
+  }
+  S.g={kcal:2500,p:150,target:75};save();resetSliders();renderAll();
+};
+$('#clear').onclick=()=>{if(confirm('Delete all saved data?')){S={w:[],f:[],g:{kcal:2500,p:150,target:75}};save();resetSliders();renderAll()}};
+$('#toWI').onclick=()=>{const b=wiBase();show('wi');$('#sK').value=Math.min(4500,Math.round((b.k+200)/50)*50);renderWI()};
+['sK','sP','sT'].forEach(id=>$('#'+id).oninput=renderWI);
+$('#wR').onclick=resetSliders;
+resetSliders();renderAll();
+</script>
+</body>
+</html>

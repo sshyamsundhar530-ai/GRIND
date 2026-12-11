@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GRIND Simple</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>GRIND</h1>
+
+  <!-- Menu buttons -->
+  <div id="menu">
+    <button onclick="showPage('dashboard')">Dashboard</button>
+    <button onclick="showPage('log')">Log</button>
+    <button onclick="showPage('forecast')">Forecast</button>
+    <button onclick="showPage('plateau')">Plateau</button>
+    <button onclick="showPage('whatif')">What-If</button>
+  </div>
+
+  <!-- 1. DASHBOARD -->
+  <div class="page" id="dashboard">
+    <h2>Dashboard</h2>
+    <div class="box">Weight: <b id="dWeight">--</b> kg</div>
+    <div class="box">Calories today: <b id="dCalories">0</b> / 2500</div>
+    <div class="box">Protein today: <b id="dProtein">0</b> / 150 g</div>
+  </div>
+
+  <!-- 2. LOG -->
+  <div class="page" id="log">
+    <h2>Log</h2>
+
+    <div class="box">
+      <h3>Add food</h3>
+      <input id="foodName" placeholder="Food name">
+      <input id="foodCal" type="number" placeholder="Calories">
+      <input id="foodPro" type="number" placeholder="Protein (g)">
+      <button onclick="addFood()">Add food</button>
+    </div>
+
+    <div class="box">
+      <h3>Add weight</h3>
+      <input id="weightInput" type="number" step="0.1" placeholder="Weight in kg">
+      <button onclick="addWeight()">Save weight</button>
+    </div>
+
+    <div class="box">
+      <h3>Today's foods</h3>
+      <ul id="foodList"></ul>
+    </div>
+
+    <button onclick="loadDemo()">Load demo data</button>
+    <button onclick="clearAll()">Clear all data</button>
+  </div>
+
+  <!-- 3. FORECAST -->
+  <div class="page" id="forecast">
+    <h2>Forecast</h2>
+    <div class="box" id="forecastText">Add some weights first.</div>
+    <svg id="chart" viewBox="0 0 300 150"></svg>
+  </div>
+
+  <!-- 4. PLATEAU -->
+  <div class="page" id="plateau">
+    <h2>Plateau</h2>
+    <div class="box" id="plateauText">Add some weights first.</div>
+  </div>
+
+  <!-- 5. WHAT-IF -->
+  <div class="page" id="whatif">
+    <h2>What-If</h2>
+    <div class="box">
+      <p>If I eat <b id="slideValue">2500</b> calories every day...</p>
+      <input id="slider" type="range" min="1500" max="3500" step="50" value="2500" oninput="updateWhatIf()">
+      <p id="whatifText"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

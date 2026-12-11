@@ -1,0 +1,46 @@
+/* Basic page style */
+body {
+  font-family: Arial, sans-serif;
+  background: #101018;
+  color: white;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1 { color: #4dd6c8; }
+
+/* Menu buttons */
+#menu button {
+  margin: 2px;
+}
+
+button {
+  background: #4dd6c8;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Cards */
+.box {
+  background: #1c1c2b;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin: 6px 0;
+  box-sizing: border-box;
+}
+
+/* Only one page is visible at a time */
+.page { display: none; }
+.page.active { display: block; }
+
+svg { width: 100%; background: #1c1c2b; border-radius: 8px; }

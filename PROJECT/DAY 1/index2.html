@@ -1,0 +1,992 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRIND | Fitness Dashboard</title>
+
+  <style>
+    :root {
+      --ink: #18231f;
+      --muted: #87918c;
+      --green: #b8f36a;
+      --green-dark: #8bd640;
+      --paper: #f5f6f2;
+      --white: #ffffff;
+      --line: #e9ece7;
+      --navy: #172820;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Arial, sans-serif;
+    }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 245px 1fr;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--navy);
+      color: white;
+      padding: 30px 19px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 10px;
+      margin-bottom: 48px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .brand-mark {
+      width: 31px;
+      height: 31px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--green);
+      color: var(--navy);
+      font-weight: 900;
+    }
+
+    .menu-label {
+      color: #829087;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 0 12px;
+      margin-bottom: 12px;
+    }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #b6c0b9;
+      text-decoration: none;
+      padding: 13px 12px;
+      border-radius: 11px;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .nav a.active,
+    .nav a:hover {
+      background: #2d3d33;
+      color: var(--green);
+    }
+
+    .nav-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+    }
+
+    .coach-card {
+      background: #24362b;
+      border: 1px solid #34483a;
+      border-radius: 15px;
+      padding: 16px;
+      margin: 20px 3px;
+    }
+
+    .coach-card p {
+      color: #b5c0b8;
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 8px 0 13px;
+    }
+
+    .coach-card button {
+      border: 0;
+      border-radius: 8px;
+      background: var(--green);
+      color: var(--navy);
+      font-weight: 700;
+      padding: 9px 11px;
+      cursor: pointer;
+    }
+
+    .user-mini {
+      border-top: 1px solid #34443a;
+      padding: 17px 7px 0;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #d8e6d7;
+      display: grid;
+      place-items: center;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .user-mini small {
+      display: block;
+      color: #9daa9f;
+      margin-top: 4px;
+    }
+
+    /* Main dashboard */
+    .main {
+      width: min(1440px, 100%);
+      margin: auto;
+      padding: 32px 42px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .breadcrumb {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-button,
+    .date-button {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 10px;
+      height: 42px;
+      padding: 0 13px;
+      color: var(--ink);
+    }
+
+    .icon-button {
+      width: 42px;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    .date-button {
+      font-size: 13px;
+    }
+
+    .heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .heading h1 {
+      font-size: clamp(27px, 3vw, 36px);
+      margin: 0 0 8px;
+      letter-spacing: -1px;
+    }
+
+    .heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .primary-button {
+      border: 0;
+      border-radius: 10px;
+      background: var(--navy);
+      color: white;
+      font-weight: 700;
+      padding: 13px 17px;
+      cursor: pointer;
+    }
+
+    .primary-button:hover {
+      background: #2d4536;
+    }
+
+    /* Daily focus banner */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--navy);
+      color: white;
+      border-radius: 19px;
+      padding: 26px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      border: 1px solid #ffffff15;
+      border-radius: 50%;
+      right: 90px;
+      top: -145px;
+      box-shadow: 0 0 0 30px #ffffff08, 0 0 0 60px #ffffff05;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-size: 11px;
+      letter-spacing: 1.4px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .hero h2 {
+      margin: 10px 0 7px;
+      font-size: 22px;
+    }
+
+    .hero p {
+      color: #c0cbc2;
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .hero-score {
+      position: relative;
+      z-index: 1;
+      min-width: 135px;
+      text-align: center;
+      border-left: 1px solid #ffffff25;
+      padding-left: 30px;
+    }
+
+    .hero-score strong {
+      display: block;
+      color: var(--green);
+      font-size: 36px;
+    }
+
+    .hero-score span {
+      color: #c0cbc2;
+      font-size: 11px;
+    }
+
+    /* Fitness summary cards */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+
+    .stat-card,
+    .panel {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+    }
+
+    .stat-card {
+      padding: 19px;
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      background: #f1f5ec;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    .stat-value {
+      font-size: 25px;
+      font-weight: 750;
+      margin: 15px 0 5px;
+      letter-spacing: -0.6px;
+    }
+
+    .stat-value small {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stat-note {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .stat-note b {
+      color: #4a9a58;
+    }
+
+    /* Activity chart and workout list */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .panel {
+      padding: 21px;
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .panel-heading h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .panel-heading span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .chart-summary {
+      margin: 9px 0 0;
+      font-size: 24px;
+      font-weight: 750;
+    }
+
+    .chart-summary small {
+      color: #4a9a58;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .chart {
+      height: 190px;
+      display: flex;
+      justify-content: space-around;
+      align-items: end;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding: 15px 8px 0;
+      margin-top: 12px;
+    }
+
+    .chart-day {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .bar-track {
+      height: 140px;
+      display: flex;
+      align-items: end;
+    }
+
+    .bar {
+      width: 25px;
+      height: var(--height);
+      background: #dfe8d9;
+      border-radius: 7px 7px 3px 3px;
+    }
+
+    .bar.today {
+      background: var(--green-dark);
+    }
+
+    .workout-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid #eef0ed;
+    }
+
+    .workout-item:last-of-type {
+      border-bottom: 0;
+    }
+
+    .workout-symbol {
+      width: 39px;
+      height: 39px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: #f1f5ec;
+      font-size: 17px;
+    }
+
+    .workout-details {
+      flex: 1;
+    }
+
+    .workout-details strong {
+      font-size: 13px;
+    }
+
+    .workout-details small {
+      display: block;
+      color: var(--muted);
+      margin-top: 5px;
+      font-size: 11px;
+    }
+
+    .workout-time {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .goal-box {
+      margin-top: 15px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f6f8f3;
+    }
+
+    .goal-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .goal-row span {
+      color: var(--muted);
+    }
+
+    .progress {
+      height: 7px;
+      background: #e3e9df;
+      border-radius: 10px;
+      margin-top: 11px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 72%;
+      height: 100%;
+      background: var(--green-dark);
+      border-radius: inherit;
+    }
+
+    /* Mobile layout */
+    @media (max-width: 1000px) {
+      .layout {
+        grid-template-columns: 200px 1fr;
+      }
+
+      .main {
+        padding: 26px 24px;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .layout {
+        display: block;
+      }
+
+      .sidebar {
+        padding: 15px;
+      }
+
+      .brand {
+        margin-bottom: 15px;
+      }
+
+      .menu-label,
+      .coach-card,
+      .user-mini {
+        display: none;
+      }
+
+      .nav {
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+      }
+
+      .nav a {
+        white-space: nowrap;
+        margin: 0;
+      }
+
+      .main {
+        padding: 22px 16px;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar {
+        margin-bottom: 25px;
+      }
+
+      .date-button {
+        display: none;
+      }
+
+      .heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .hero {
+        padding: 21px;
+      }
+
+      .hero-score {
+        min-width: 85px;
+        padding-left: 15px;
+      }
+
+      .hero-score strong {
+        font-size: 29px;
+      }
+
+      .stats {
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 14px;
+      }
+
+      .stat-value {
+        font-size: 21px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">G</div>
+        GRIND
+      </div>
+
+      <div class="menu-label">MENU</div>
+
+      <nav class="nav">
+        <a class="active" href="#">
+          <span class="nav-icon">âŒ‚</span> Overview
+        </a>
+        <a href="#">
+          <span class="nav-icon">â—·</span> Activity
+        </a>
+        <a href="#">
+          <span class="nav-icon">â–£</span> Workouts
+        </a>
+        <a href="#">
+          <span class="nav-icon">â—Ž</span> Goals
+        </a>
+        <a href="#">
+          <span class="nav-icon">âš™</span> Settings
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="coach-card">
+          <strong>Your coach</strong>
+          <p>Small steps every day add up to big results.</p>
+          <button type="button">View plan</button>
+        </div>
+
+        <div class="user-mini">
+          <div class="avatar">A</div>
+          <div>
+            <strong>Alex Morgan</strong>
+            <small>GRIND member</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb">GRIND &nbsp; / &nbsp; Overview</div>
+
+        <div class="top-actions">
+          <button class="date-button" id="today">Today</button>
+          <button
+            class="icon-button"
+            type="button"
+            aria-label="Notifications"
+          >â™§</button>
+        </div>
+      </header>
+
+      <section class="heading">
+        <div>
+          <h1>Good morning, Alex <span aria-hidden="true">âœ¦</span></h1>
+          <p>Hereâ€™s your health and activity summary.</p>
+        </div>
+
+        <button class="primary-button" type="button">
+          ï¼‹ &nbsp; Log activity
+        </button>
+      </section>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">Your daily focus</div>
+          <h2>Youâ€™re building a great habit.</h2>
+          <p>Youâ€™ve been active 4 days this week. Keep your momentum going.</p>
+        </div>
+
+        <div class="hero-score">
+          <strong>72%</strong>
+          <span>Daily goal</span>
+        </div>
+      </section>
+
+      <section class="stats">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Steps</span>
+            <div class="stat-icon">ðŸ‘Ÿ</div>
+          </div>
+          <div class="stat-value">7,240</div>
+          <div class="stat-note"><b>72%</b> of 10,000 step goal</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Calories burned</span>
+            <div class="stat-icon">â™¨</div>
+          </div>
+          <div class="stat-value">420 <small>kcal</small></div>
+          <div class="stat-note"><b>+8%</b> compared to yesterday</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Workout time</span>
+            <div class="stat-icon">â—·</div>
+          </div>
+          <div class="stat-value">45 <small>min</small></div>
+          <div class="stat-note">15 min left to reach your goal</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Heart rate</span>
+            <div class="stat-icon">â™¡</div>
+          </div>
+          <div class="stat-value">78 <small>bpm</small></div>
+          <div class="stat-note">Sample resting heart rate</div>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Activity overview</h2>
+              <p class="chart-summary">
+                38,420 <small>â†‘ 12% this week</small>
+              </p>
+            </div>
+            <span>Last 7 days</span>
+          </div>
+
+          <div class="chart">
+            <div class="chart-day">
+              <div class="bar-track">
+                <div class="bar" style="--height: 55%"></div>
+              </div>
+              Mon
+            </div>
+
+            <div class="chart-day">
+              <div class="bar-track">
+                <div class="bar" style="--height: 72%"></div>
+              </div>
+              Tue
+            </div>
+
+            <div class="chart-day">
+              <div class="bar-track">
+                <div class="bar" style="--height: 44%"></div>
+              </div>
+              Wed
+            </div>
+
+            <div class="chart-day">
+              <div class="bar-track">
+                <div class="bar" style="--height: 88%"></div>
+              </div>
+              Thu
+            </div>
+
+            <div class="chart-day">
+              <div class="bar-track">
+                <div class="bar" style="--height: 64%"></div>
+              </div>
+              Fri
+            </div>
+
+            <div class="chart-day">
+              <div class="bar-track">
+                <div class="bar today" style="--height: 78%"></div>
+              </div>
+              Sat
+            </div>
+
+            <div class="chart-day">
+              <div class="bar-track">
+                <div class="bar" style="--height: 36%"></div>
+              </div>
+              Sun
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <h2>Todayâ€™s activity</h2>
+            <span>2 sessions</span>
+          </div>
+
+          <div class="workout-item">
+            <div class="workout-symbol">ðŸš¶</div>
+            <div class="workout-details">
+              <strong>Outdoor walk</strong>
+              <small>Cardio Â· Moderate</small>
+            </div>
+            <div class="workout-time">25 min</div>
+          </div>
+
+          <div class="workout-item">
+            <div class="workout-symbol">ðŸ§˜</div>
+            <div class="workout-details">
+              <strong>Stretch &amp; restore</strong>
+              <small>Flexibility Â· Light</small>
+            </div>
+            <div class="workout-time">20 min</div>
+          </div>
+
+          <div class="goal-box">
+            <div class="goal-row">
+              <strong>Daily step goal</strong>
+              <span>7,240 / 10,000</span>
+            </div>
+
+            <div class="progress">
+              <div class="progress-fill"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const date = new Date();
+
+    document.getElementById("today").textContent =
+      date.toLocaleDateString("en", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+  </script>
+  <script>
+  (() => {
+    const navLinks = [...document.querySelectorAll(".nav a")];
+    const targets = [
+      document.querySelector(".heading"),
+      document.querySelector(".dashboard-grid .panel:first-child"),
+      document.querySelector(".dashboard-grid .panel:last-child"),
+      document.querySelector(".goal-box")
+    ];
+    const pageNames = ["Overview", "Activity", "Workouts", "Goals"];
+    const breadcrumb = document.querySelector(".breadcrumb");
+    const toast = document.createElement("div");
+    toast.setAttribute("role", "status");
+    toast.style.cssText = "position:fixed;right:22px;bottom:22px;z-index:99;background:#172820;color:white;padding:13px 18px;border-radius:11px;box-shadow:0 8px 25px #0002;display:none";
+    document.body.appendChild(toast);
+    let toastTimer;
+    function notify(message) {
+      toast.textContent = message;
+      toast.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.display = "none"; }, 2500);
+    }
+
+    navLinks.forEach((link, index) => {
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        navLinks.forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+        const pageIndex = Math.min(index, 3);
+        if (index === 4) {
+          const name = prompt("What name should GRIND show?", localStorage.getItem("grindName") || "Alex");
+          if (name === null) return;
+          const cleanName = name.trim() || "Alex";
+          localStorage.setItem("grindName", cleanName);
+          const greeting = document.querySelector(".heading h1");
+          greeting.firstChild.textContent = "Good morning, " + cleanName + " ";
+          const profile = document.querySelector(".user-mini strong");
+          if (profile) profile.textContent = cleanName;
+          const currentGoal = Number(localStorage.getItem("grindStepGoal")) || 10000;
+          const goalInput = prompt("Set your daily step goal:", String(currentGoal));
+          if (goalInput !== null) {
+            const newGoal = Number(goalInput);
+            if (Number.isFinite(newGoal) && newGoal >= 1000) {
+              localStorage.setItem("grindStepGoal", String(newGoal));
+              updateGoal(newGoal);
+            } else {
+              notify("Enter a step goal of at least 1,000.");
+            }
+          }
+          breadcrumb.textContent = "GRIND  /  Settings";
+          notify("Settings saved on this device.");
+          return;
+        }
+        breadcrumb.textContent = "GRIND  /  " + pageNames[pageIndex];
+        if (targets[pageIndex]) targets[pageIndex].scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    function updateGoal(goal) {
+      const stepsElement = document.querySelector(".stats .stat-card:first-child .stat-value");
+      const steps = Number((stepsElement.textContent || "0").replace(/[^0-9]/g, "")) || 0;
+      const percent = Math.min(100, Math.round(steps / goal * 100));
+      document.querySelector(".hero-score strong").textContent = percent + "%";
+      document.querySelector(".stats .stat-card:first-child .stat-note").innerHTML = "<b>" + percent + "%</b> of " + goal.toLocaleString() + " step goal";
+      document.querySelector(".goal-row span").textContent = steps.toLocaleString() + " / " + goal.toLocaleString();
+      document.querySelector(".progress-fill").style.width = percent + "%";
+    }
+
+    const savedName = localStorage.getItem("grindName");
+    if (savedName) {
+      document.querySelector(".heading h1").firstChild.textContent = "Good morning, " + savedName + " ";
+      const profile = document.querySelector(".user-mini strong");
+      if (profile) profile.textContent = savedName;
+    }
+    const savedGoal = Number(localStorage.getItem("grindStepGoal"));
+    if (savedGoal >= 1000) updateGoal(savedGoal);
+
+    const logButton = document.querySelector(".heading .primary-button");
+    logButton.addEventListener("click", () => {
+      const activity = prompt("Activity name (for example: Running, Walking, Yoga):", "Walking");
+      if (activity === null || !activity.trim()) return;
+      const durationText = prompt("How many minutes did you exercise?", "30");
+      if (durationText === null) return;
+      const duration = Number(durationText);
+      if (!Number.isFinite(duration) || duration < 1 || duration > 600) {
+        notify("Enter a duration between 1 and 600 minutes.");
+        return;
+      }
+      const session = { name: activity.trim(), minutes: duration };
+      const sessions = JSON.parse(localStorage.getItem("grindSessions") || "[]");
+      sessions.push(session);
+      localStorage.setItem("grindSessions", JSON.stringify(sessions));
+      addSession(session);
+      notify("Activity added to your GRIND dashboard.");
+    });
+
+    function addSession(session) {
+      const panel = document.querySelector(".dashboard-grid .panel:last-child");
+      const goalBox = panel.querySelector(".goal-box");
+      const row = document.createElement("div");
+      row.className = "workout-item";
+      const symbol = document.createElement("div");
+      symbol.className = "workout-symbol";
+      symbol.textContent = "•";
+      const details = document.createElement("div");
+      details.className = "workout-details";
+      const title = document.createElement("strong");
+      title.textContent = session.name;
+      const subtitle = document.createElement("small");
+      subtitle.textContent = "Logged today";
+      details.append(title, subtitle);
+      const time = document.createElement("div");
+      time.className = "workout-time";
+      time.textContent = session.minutes + " min";
+      row.append(symbol, details, time);
+      panel.insertBefore(row, goalBox);
+
+      const minutesElement = document.querySelector(".stats .stat-card:nth-child(3) .stat-value");
+      const caloriesElement = document.querySelector(".stats .stat-card:nth-child(2) .stat-value");
+      const minutes = Number(minutesElement.textContent.match(/\d+/)?.[0] || 0) + session.minutes;
+      const calories = Number(caloriesElement.textContent.match(/\d+/)?.[0] || 0) + session.minutes * 6;
+      minutesElement.innerHTML = minutes + " <small>min</small>";
+      caloriesElement.innerHTML = calories + " <small>kcal</small>";
+      const count = document.querySelector(".dashboard-grid .panel:last-child .panel-heading span");
+      count.textContent = (2 + sessions.length) + " sessions";
+    }
+
+    const oldSessions = JSON.parse(localStorage.getItem("grindSessions") || "[]");
+    oldSessions.forEach(addSession);
+
+    const viewPlan = document.querySelector(".coach-card button");
+    viewPlan.addEventListener("click", () => {
+      navLinks.forEach(item => item.classList.remove("active"));
+      navLinks[3].classList.add("active");
+      breadcrumb.textContent = "GRIND  /  Goals";
+      targets[3].scrollIntoView({ behavior: "smooth", block: "center" });
+      notify("Your daily goal progress is shown here.");
+    });
+
+    document.querySelector(".icon-button").addEventListener("click", () => {
+      notify("You’re all caught up. Keep up the great work!");
+    });
+  })();
+  </script>
+</body>
+</html>
+

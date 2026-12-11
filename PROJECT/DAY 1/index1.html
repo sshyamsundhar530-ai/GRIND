@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack | Home</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f7f5;
+      color: #1c2923;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Left navigation */
+    .sidebar {
+      width: 220px;
+      background: #fff;
+      padding: 28px 18px;
+      border-right: 1px solid #e8ece9;
+    }
+
+    .logo {
+      color: #159765;
+      font-size: 23px;
+      font-weight: bold;
+      margin-bottom: 38px;
+    }
+
+    .nav a {
+      display: block;
+      padding: 13px;
+      margin: 7px 0;
+      border-radius: 10px;
+      color: #64736a;
+      text-decoration: none;
+    }
+
+    .nav a.active,
+    .nav a:hover {
+      background: #e9f7f0;
+      color: #159765;
+    }
+
+    /* Main dashboard */
+    .main {
+      width: 100%;
+      max-width: 1250px;
+      margin: 0 auto;
+      padding: 30px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 26px;
+    }
+
+    .topbar h1 {
+      font-size: 25px;
+      margin: 0;
+    }
+
+    .profile {
+      background: white;
+      border: 1px solid #e8ece9;
+      border-radius: 12px;
+      padding: 11px 15px;
+    }
+
+    .welcome {
+      background: #159765;
+      color: white;
+      border-radius: 18px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+
+    .welcome h2 {
+      margin: 0 0 8px;
+    }
+
+    .welcome p {
+      margin: 0;
+      color: #e4fff1;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card,
+    .panel {
+      background: white;
+      border: 1px solid #e8ece9;
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      margin: 0 0 13px;
+      color: #718078;
+      font-size: 15px;
+      font-weight: normal;
+    }
+
+    .number {
+      font-size: 27px;
+      font-weight: bold;
+    }
+
+    .hint {
+      color: #718078;
+      font-size: 13px;
+      margin-top: 7px;
+    }
+
+    .lower {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .panel h2 {
+      font-size: 18px;
+      margin: 0 0 20px;
+    }
+
+    /* Simple weekly bar chart */
+    .chart {
+      height: 190px;
+      display: flex;
+      align-items: end;
+      justify-content: space-around;
+      border-bottom: 1px solid #e8ece9;
+    }
+
+    .day {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: end;
+      gap: 8px;
+      color: #718078;
+      font-size: 12px;
+    }
+
+    .bar {
+      width: 27px;
+      height: var(--height);
+      background: #55c493;
+      border-radius: 8px 8px 2px 2px;
+    }
+
+    .workout {
+      padding: 13px 0;
+      border-bottom: 1px solid #edf0ee;
+    }
+
+    .workout:last-child {
+      border-bottom: 0;
+    }
+
+    .workout span {
+      display: block;
+      color: #718078;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .goal {
+      margin-top: 20px;
+    }
+
+    .progress {
+      height: 10px;
+      background: #e8eeea;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      width: 72%;
+      height: 100%;
+      background: #55c493;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 750px) {
+      .sidebar {
+        width: 150px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .lower {
+        grid-template-columns: 1fr;
+      }
+
+      .main {
+        padding: 18px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        display: block;
+      }
+
+      .sidebar {
+        width: 100%;
+        padding: 15px;
+      }
+
+      .logo {
+        margin-bottom: 12px;
+      }
+
+      .nav {
+        display: flex;
+        overflow-x: auto;
+      }
+
+      .nav a {
+        white-space: nowrap;
+        margin-right: 5px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="logo">FitTrack</div>
+
+      <nav class="nav">
+        <a class="active" href="#">🏠 Home</a>
+        <a href="#">📊 Activity</a>
+        <a href="#">🏋️ Workouts</a>
+        <a href="#">👤 Profile</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h1>Dashboard</h1>
+        <div class="profile">👤 Alex</div>
+      </header>
+
+      <section class="welcome">
+        <h2>Good morning, Alex! 👋</h2>
+        <p>Ready to make today a healthy day?</p>
+      </section>
+
+      <section class="stats">
+        <article class="card">
+          <h3>👟 Steps</h3>
+          <div class="number">7,240</div>
+          <div class="hint">Your goal is 10,000 steps</div>
+        </article>
+
+        <article class="card">
+          <h3>🔥 Calories burned</h3>
+          <div class="number">420 kcal</div>
+          <div class="hint">Today's activity</div>
+        </article>
+
+        <article class="card">
+          <h3>⏱ Workout time</h3>
+          <div class="number">45 min</div>
+          <div class="hint">Your goal is 60 minutes</div>
+        </article>
+      </section>
+
+      <section class="lower">
+        <article class="panel">
+          <h2>Weekly Activity</h2>
+
+          <div class="chart">
+            <div class="day"><div class="bar" style="--height:55%"></div>Mon</div>
+            <div class="day"><div class="bar" style="--height:75%"></div>Tue</div>
+            <div class="day"><div class="bar" style="--height:45%"></div>Wed</div>
+            <div class="day"><div class="bar" style="--height:90%"></div>Thu</div>
+            <div class="day"><div class="bar" style="--height:65%"></div>Fri</div>
+            <div class="day"><div class="bar" style="--height:80%"></div>Sat</div>
+            <div class="day"><div class="bar" style="--height:35%"></div>Sun</div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h2>Today's Workouts</h2>
+
+          <div class="workout">
+            <strong>Morning walk</strong>
+            <span>25 minutes · Completed</span>
+          </div>
+
+          <div class="workout">
+            <strong>Stretching</strong>
+            <span>20 minutes · Completed</span>
+          </div>
+
+          <div class="goal">
+            <strong>Daily step goal</strong>
+            <p>7,240 of 10,000 steps</p>
+            <div class="progress">
+              <div class="progress-fill"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+  </div>
+</body>
+</html>
