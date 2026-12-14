@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080810">
+  <title>GRIND | Workout Log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <style>
+
+:root {
+  --bg:        #080c1c;   
+  --surface:   #0f1630;  
+  --field:     #0a1024;   
+  --line:      rgba(255, 255, 255, .12);
+  --green:     #22c55e;  
+  --green-dim: rgba(34, 197, 94, .18);
+  --text:      #e8ecf8;
+  --muted:     #94a0c4;
+  --radius:    10px;
+  --gap:       16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 860px);
+  justify-content: center;
+  gap: 24px;
+  padding: 0 16px 48px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 28px 16px 20px;
+  max-width: 892px;
+  margin: 0 auto;
+}
+.logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3rem;
+  letter-spacing: 4px;
+  color: var(--green);
+  line-height: 1;
+}
+.tagline { color: var(--muted); font-style: italic; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+}
+.card h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  padding-left: 12px;
+  border-left: 4px solid var(--green);
+}
+
+.grid-session {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+}
+.grid-session .wide { grid-column: span 2; }
+
+.exercise {
+  display: grid;
+  grid-template-columns: 2.4fr 0.7fr 0.7fr 1fr 0.8fr 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px dashed var(--line);
+}
+.exercise:first-of-type { border-top: 0; padding-top: 0; }
+
+label { display: block; }
+label > span {
+  display: block;
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+}
+input::placeholder, textarea::placeholder { color: #5d6a93; }
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+textarea { min-height: 96px; resize: vertical; }
+
+.actions { display: flex; gap: 12px; flex-wrap: wrap; }
+button {
+  padding: 12px 28px;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-save  { background: var(--green); color: var(--bg); border: 0; }
+.btn-save:hover { filter: brightness(1.1); }
+.btn-reset { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.btn-reset:hover { border-color: var(--green); color: var(--green); }
+button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+footer { text-align: center; color: var(--muted); font-size: .85rem; }
+
+@media (max-width: 720px) {
+  .grid-session { grid-template-columns: 1fr 1fr; }
+  .grid-session .wide { grid-column: 1 / -1; }
+  .exercise { grid-template-columns: repeat(3, 1fr); }
+  .exercise .name { grid-column: 1 / -1; }
+  .logo { font-size: 2.4rem; }
+}
+  </style>
+</head>
+<body>
+
+  <header class="top">
+    <h1 class="logo">GRIND</h1>
+    <p class="tagline">"The iron never lies."</p>
+  </header>
+
+  <form class="page" action="#" method="post">
+
+    <section class="card">
+      <h2>Session</h2>
+      <div class="grid-session">
+        <label>
+          <span>Date</span>
+          <input type="date" name="date" required>
+        </label>
+        <label>
+          <span>Workout</span>
+          <select name="split">
+            <option>Push</option>
+            <option>Pull</option>
+            <option>Legs</option>
+            <option>Upper</option>
+            <option>Lower</option>
+            <option>Full body</option>
+          </select>
+        </label>
+        <label>
+          <span>Bodyweight (kg)</span>
+          <input type="number" name="bodyweight" min="30" max="250" step="0.1" placeholder="65">
+        </label>
+        <label>
+          <span>Duration (min)</span>
+          <input type="number" name="duration" min="5" max="300" placeholder="60">
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Exercises</h2>
+
+      <div class="exercise">
+        <label class="name"><span>Exercise</span><input type="text" name="exercise1" placeholder="Bench Press"></label>
+        <label><span>Sets</span><input type="number" name="sets1" min="1" placeholder="4"></label>
+        <label><span>Reps</span><input type="number" name="reps1" min="1" placeholder="8"></label>
+        <label><span>Weight (kg)</span><input type="number" name="weight1" min="0" step="0.5" placeholder="40"></label>
+        <label><span>RPE</span><input type="number" name="rpe1" min="1" max="10" step="0.5" placeholder="8"></label>
+        <label><span>Rest (sec)</span><input type="number" name="rest1" min="0" step="15" placeholder="90"></label>
+      </div>
+
+      <div class="exercise">
+        <label class="name"><span>Exercise</span><input type="text" name="exercise2" placeholder="Overhead Press"></label>
+        <label><span>Sets</span><input type="number" name="sets2" min="1" placeholder="3"></label>
+        <label><span>Reps</span><input type="number" name="reps2" min="1" placeholder="10"></label>
+        <label><span>Weight (kg)</span><input type="number" name="weight2" min="0" step="0.5" placeholder="25"></label>
+        <label><span>RPE</span><input type="number" name="rpe2" min="1" max="10" step="0.5" placeholder="8"></label>
+        <label><span>Rest (sec)</span><input type="number" name="rest2" min="0" step="15" placeholder="90"></label>
+      </div>
+
+      <div class="exercise">
+        <label class="name"><span>Exercise</span><input type="text" name="exercise3" placeholder="Incline Dumbbell Press"></label>
+        <label><span>Sets</span><input type="number" name="sets3" min="1" placeholder="3"></label>
+        <label><span>Reps</span><input type="number" name="reps3" min="1" placeholder="12"></label>
+        <label><span>Weight (kg)</span><input type="number" name="weight3" min="0" step="0.5" placeholder="14"></label>
+        <label><span>RPE</span><input type="number" name="rpe3" min="1" max="10" step="0.5" placeholder="9"></label>
+        <label><span>Rest (sec)</span><input type="number" name="rest3" min="0" step="15" placeholder="60"></label>
+      </div>
+
+      <div class="exercise">
+        <label class="name"><span>Exercise</span><input type="text" name="exercise4" placeholder="Triceps Pushdown"></label>
+        <label><span>Sets</span><input type="number" name="sets4" min="1" placeholder="3"></label>
+        <label><span>Reps</span><input type="number" name="reps4" min="1" placeholder="15"></label>
+        <label><span>Weight (kg)</span><input type="number" name="weight4" min="0" step="0.5" placeholder="20"></label>
+        <label><span>RPE</span><input type="number" name="rpe4" min="1" max="10" step="0.5" placeholder="9"></label>
+        <label><span>Rest (sec)</span><input type="number" name="rest4" min="0" step="15" placeholder="60"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Notes</h2>
+      <label>
+        <span>How did the session feel?</span>
+        <textarea name="notes" placeholder="Energy, form checks, PRs, what to improve next time"></textarea>
+      </label>
+    </section>
+
+    <div class="actions">
+      <button type="submit" class="btn-save">Save Workout</button>
+      <button type="reset" class="btn-reset">Clear Form</button>
+    </div>
+
+    <footer>&copy; 2026 GRIND</footer>
+  </form>
+
+</body>
+</html>
