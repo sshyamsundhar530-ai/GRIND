@@ -1,0 +1,719 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyFitnessPal - Competitor Study</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0b1220;
+    color: white;
+    line-height: 1.7;
+}
+
+header {
+    background: #101d31;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #35e0a1;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 8px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #35e0a1;
+}
+
+.hero {
+    padding: 85px 8%;
+    text-align: center;
+    background: linear-gradient(135deg,#102e3b,#13233d,#0b1220);
+}
+
+.hero h1 {
+    font-size: 48px;
+    color: #35e0a1;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    max-width: 750px;
+    margin: auto;
+    color: #d3dce8;
+    font-size: 17px;
+}
+
+.hero button {
+    padding: 13px 28px;
+    margin-top: 25px;
+    background: #35e0a1;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.container {
+    width: 88%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+section {
+    padding: 65px 0;
+}
+
+.section-title {
+    color: #35e0a1;
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 30px;
+}
+
+.intro {
+    background: #142238;
+    padding: 30px;
+    border-radius: 15px;
+    border-left: 5px solid #35e0a1;
+}
+
+.intro p {
+    color: #d1dae8;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 18px;
+    margin-top: 30px;
+}
+
+.stat {
+    background: #192b43;
+    padding: 25px;
+    text-align: center;
+    border-radius: 12px;
+}
+
+.stat h2 {
+    color: #35e0a1;
+    font-size: 28px;
+}
+
+.stat p {
+    color: #c5d1df;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+    gap: 22px;
+}
+
+.card {
+    background: #172840;
+    padding: 25px;
+    border-radius: 13px;
+    border: 1px solid #2c405c;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    border-color: #35e0a1;
+}
+
+.card h3 {
+    color: #35e0a1;
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #c7d1df;
+}
+
+.card .number {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.list-box {
+    background: #172840;
+    padding: 30px;
+    border-radius: 12px;
+}
+
+.list-box li {
+    margin: 12px 0;
+    color: #d4deeb;
+}
+
+.two-column {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+    gap: 25px;
+}
+
+.good {
+    border-top: 4px solid #35e0a1;
+}
+
+.bad {
+    border-top: 4px solid #ff7373;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #172840;
+}
+
+th,td {
+    padding: 15px;
+    text-align: center;
+    border: 1px solid #354861;
+}
+
+th {
+    background: #168b6c;
+}
+
+tr:hover {
+    background: #263b54;
+}
+
+.highlight {
+    color: #35e0a1;
+    font-weight: bold;
+}
+
+.conclusion {
+    background: linear-gradient(135deg,#123e39,#172840);
+    padding: 35px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+.references a {
+    color: #35e0a1;
+    text-decoration: none;
+    display: block;
+    margin: 12px 0;
+}
+
+footer {
+    background: #101d31;
+    padding: 30px;
+    text-align: center;
+    color: #aab8c9;
+    margin-top: 30px;
+}
+
+@media(max-width:700px) {
+    header {
+        justify-content: center;
+        gap: 15px;
+    }
+
+    nav {
+        text-align: center;
+    }
+
+    nav a {
+        display: inline-block;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    th,td {
+        padding: 8px 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">FITNESS ANALYSIS</div>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#advantages">Advantages</a>
+        <a href="#swot">SWOT</a>
+        <a href="#comparison">Comparison</a>
+        <a href="#innovation">Innovation</a>
+    </nav>
+</header>
+
+<!-- HOME -->
+
+<div class="hero" id="home">
+    <h1>MyFitnessPal</h1>
+    <p>
+        Competitor Study and Detailed Market Analysis
+        of a Popular Nutrition and Fitness Tracking
+        Application.
+    </p>
+    <button onclick="document.getElementById('about').scrollIntoView()">
+        Explore Application
+    </button>
+</div>
+
+<div class="container">
+
+<!-- ABOUT -->
+
+<section id="about">
+    <h2 class="section-title">About MyFitnessPal</h2>
+
+    <div class="intro">
+        <p>
+        MyFitnessPal is a popular health and fitness
+        application that helps users monitor their
+        daily food intake, calories, nutrition and
+        physical activities.
+        </p>
+
+        <p>
+        The application provides food logging,
+        nutrition information, calorie tracking,
+        exercise recording and progress monitoring.
+        It helps users understand their daily
+        eating habits.
+        </p>
+
+        <br>
+
+        <p><b>Application Name:</b> MyFitnessPal</p>
+        <p><b>Category:</b> Health and Fitness</p>
+        <p><b>Platform:</b> Android, iOS and Web</p>
+        <p><b>Business Model:</b> Free and Premium subscription</p>
+        <p><b>Main Purpose:</b> Nutrition and calorie management</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <h2>01</h2>
+            <p>Food Tracking</p>
+        </div>
+        <div class="stat">
+            <h2>02</h2>
+            <p>Calorie Monitoring</p>
+        </div>
+        <div class="stat">
+            <h2>03</h2>
+            <p>Nutrition Analysis</p>
+        </div>
+        <div class="stat">
+            <h2>04</h2>
+            <p>Fitness Progress</p>
+        </div>
+    </div>
+</section>
+
+<!-- OBJECTIVES -->
+
+<section>
+    <h2 class="section-title">Main Objectives</h2>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Food Management</h3>
+            <p>Record daily meals and understand food consumption.</p>
+        </div>
+
+        <div class="card">
+            <h3>Calorie Awareness</h3>
+            <p>Monitor calorie intake and daily nutrition.</p>
+        </div>
+
+        <div class="card">
+            <h3>Healthy Habits</h3>
+            <p>Help users understand their eating habits.</p>
+        </div>
+
+        <div class="card">
+            <h3>Progress Monitoring</h3>
+            <p>Maintain a record of nutrition and fitness progress.</p>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+
+<section id="features">
+    <h2 class="section-title">Major Application Features</h2>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="number">🍎</div>
+            <h3>Food Diary</h3>
+            <p>Users can record breakfast, lunch, dinner and snacks.</p>
+        </div>
+
+        <div class="card">
+            <div class="number">🔥</div>
+            <h3>Calorie Counter</h3>
+            <p>Tracks the calories consumed from daily food.</p>
+        </div>
+
+        <div class="card">
+            <div class="number">🥗</div>
+            <h3>Nutrition Tracking</h3>
+            <p>Monitors protein, carbohydrates and fat.</p>
+        </div>
+
+        <div class="card">
+            <div class="number">💧</div>
+            <h3>Water Tracking</h3>
+            <p>Allows users to record daily water intake.</p>
+        </div>
+
+        <div class="card">
+            <div class="number">🏃</div>
+            <h3>Exercise Logging</h3>
+            <p>Records physical activities and exercise sessions.</p>
+        </div>
+
+        <div class="card">
+            <div class="number">⚖️</div>
+            <h3>Weight Tracking</h3>
+            <p>Maintains weight records and progress history.</p>
+        </div>
+
+        <div class="card">
+            <div class="number">📊</div>
+            <h3>Nutrition Reports</h3>
+            <p>Displays nutrition summaries and daily reports.</p>
+        </div>
+
+        <div class="card">
+            <div class="number">🔍</div>
+            <h3>Food Database</h3>
+            <p>Searches food items and their nutritional details.</p>
+        </div>
+
+        <div class="card">
+            <div class="number">📷</div>
+            <h3>Barcode Scanner</h3>
+            <p>Scans supported packaged food barcodes for logging.</p>
+        </div>
+
+        <div class="card">
+            <div class="number">📅</div>
+            <h3>Meal Planning</h3>
+            <p>Helps users plan meals and review food records.</p>
+        </div>
+
+        <div class="card">
+            <div class="number">📱</div>
+            <h3>Device Integration</h3>
+            <p>Can connect with supported health and fitness platforms.</p>
+        </div>
+
+        <div class="card">
+            <div class="number">🎯</div>
+            <h3>Personal Goals</h3>
+            <p>Allows users to set and monitor nutrition-related goals.</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- WORKING -->
+
+<section>
+    <h2 class="section-title">How MyFitnessPal Works</h2>
+
+    <div class="list-box">
+        <ol>
+            <li>Create an account in the application.</li>
+            <li>Enter basic profile information.</li>
+            <li>Choose a personal nutrition goal.</li>
+            <li>Search and record daily food items.</li>
+            <li>View calories and nutrition information.</li>
+            <li>Record exercise and physical activities.</li>
+            <li>Review progress through reports.</li>
+        </ol>
+    </div>
+</section>
+
+<!-- ADVANTAGES -->
+
+<section id="advantages">
+    <h2 class="section-title">Advantages and Disadvantages</h2>
+
+    <div class="two-column">
+
+        <div class="card good">
+            <h3>Advantages</h3>
+            <ul>
+                <li>Easy-to-use interface.</li>
+                <li>Large food database.</li>
+                <li>Calorie tracking facility.</li>
+                <li>Nutrition information.</li>
+                <li>Meal logging facility.</li>
+                <li>Progress monitoring.</li>
+                <li>Integration with supported devices.</li>
+                <li>Free version available.</li>
+            </ul>
+        </div>
+
+        <div class="card bad">
+            <h3>Disadvantages</h3>
+            <ul>
+                <li>Some features require Premium.</li>
+                <li>Manual logging can take time.</li>
+                <li>Food entries may have inaccurate information.</li>
+                <li>Advanced workout analysis is limited.</li>
+                <li>Internet may be required for some functions.</li>
+                <li>Some users may find detailed food logging difficult.</li>
+            </ul>
+        </div>
+
+    </div>
+</section>
+
+<!-- TARGET USERS -->
+
+<section>
+    <h2 class="section-title">Target Customers</h2>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Students</h3>
+            <p>Students interested in understanding nutrition and healthy habits.</p>
+        </div>
+
+        <div class="card">
+            <h3>Gym Users</h3>
+            <p>People who monitor their food and exercise routines.</p>
+        </div>
+
+        <div class="card">
+            <h3>Fitness Beginners</h3>
+            <p>People starting their fitness journey.</p>
+        </div>
+
+        <div class="card">
+            <h3>Health Enthusiasts</h3>
+            <p>People interested in tracking daily nutrition.</p>
+        </div>
+    </div>
+</section>
+
+<!-- SWOT -->
+
+<section id="swot">
+    <h2 class="section-title">SWOT Analysis</h2>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Strengths</h3>
+            <p>Large food database, popular brand, calorie tracking and nutrition reports.</p>
+        </div>
+
+        <div class="card">
+            <h3>Weaknesses</h3>
+            <p>Manual data entry, premium restrictions and dependence on correct food records.</p>
+        </div>
+
+        <div class="card">
+            <h3>Opportunities</h3>
+            <p>More personalized nutrition tools, improved AI analysis and fitness integrations.</p>
+        </div>
+
+        <div class="card">
+            <h3>Threats</h3>
+            <p>Competition from other fitness apps, changing technology and user privacy concerns.</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- COMPARISON -->
+
+<section id="comparison">
+    <h2 class="section-title">Competitor Comparison</h2>
+
+    <div style="overflow-x:auto">
+    <table>
+        <tr>
+            <th>Features</th>
+            <th>MyFitnessPal</th>
+            <th>Our Project</th>
+        </tr>
+
+        <tr>
+            <td>Food Tracking</td>
+            <td>Yes</td>
+            <td>Yes</td>
+        </tr>
+
+        <tr>
+            <td>Calorie Tracking</td>
+            <td>Yes</td>
+            <td>Yes</td>
+        </tr>
+
+        <tr>
+            <td>Nutrition Analysis</td>
+            <td>Yes</td>
+            <td>Yes</td>
+        </tr>
+
+        <tr>
+            <td>Sets and Reps</td>
+            <td>Not its main focus</td>
+            <td>Yes</td>
+        </tr>
+
+        <tr>
+            <td>Sleep Tracking</td>
+            <td>Not its main focus</td>
+            <td>Yes</td>
+        </tr>
+
+        <tr>
+            <td>Predictive Analysis</td>
+            <td>Not its main focus</td>
+            <td>Planned feature</td>
+        </tr>
+
+        <tr>
+            <td>Progress Diagnosis</td>
+            <td>Limited</td>
+            <td>Planned feature</td>
+        </tr>
+    </table>
+    </div>
+</section>
+
+<!-- INNOVATION -->
+
+<section id="innovation">
+    <h2 class="section-title">Our Project Innovation</h2>
+
+    <div class="conclusion">
+        <h2 class="highlight">Smart Fitness and Nutrition App</h2>
+
+        <p>
+        Our proposed project aims to combine food tracking,
+        workout tracking, sleep information and intelligent
+        progress analysis in a single application.
+        </p>
+
+        <br>
+
+        <p><b>1.</b> Food and calorie intake analysis.</p>
+        <p><b>2.</b> Workout sets and repetitions monitoring.</p>
+        <p><b>3.</b> Sleep duration recording.</p>
+        <p><b>4.</b> Predictive progress analysis.</p>
+        <p><b>5.</b> Personalized diagnostic insights.</p>
+
+        <br>
+
+        <p>
+        <b>Our Goal:</b> To develop a smart fitness application
+        that helps users understand their progress using
+        nutrition, workout and sleep information.
+        </p>
+    </div>
+</section>
+
+<!-- CONCLUSION -->
+
+<section>
+    <h2 class="section-title">Conclusion</h2>
+
+    <div class="intro">
+        <p>
+        MyFitnessPal is a useful application for food,
+        calorie and nutrition tracking. It provides
+        multiple features that help users understand
+        their daily eating habits.
+        </p>
+
+        <br>
+
+        <p>
+        Through this competitor study, we identified
+        the strengths and limitations of MyFitnessPal.
+        Our proposed fitness application aims to extend
+        this approach by integrating workout tracking,
+        sleep information and predictive progress analysis.
+        </p>
+    </div>
+</section>
+
+<!-- REFERENCES -->
+
+<section class="references">
+    <h2 class="section-title">References</h2>
+
+    <div class="list-box">
+        <a href="https://www.myfitnesspal.com/" target="_blank">
+        1. MyFitnessPal Official Website</a>
+
+        <a href="https://www.myfitnesspal.com/features" target="_blank">
+        2. MyFitnessPal Features</a>
+
+        <a href="https://www.myfitnesspal.com/premium" target="_blank">
+        3. MyFitnessPal Premium</a>
+
+        <a href="https://play.google.com/store/apps/details?id=com.myfitnesspal.android" target="_blank">
+        4. MyFitnessPal Google Play</a>
+    </div>
+</section>
+
+</div>
+
+<footer>
+    <h3>FITNESS APP PROJECT</h3>
+    <p>Competitor Study - MyFitnessPal</p>
+    <p>Designed by Prabukumar & Team</p>
+    <p>2026 - 2027</p>
+</footer>
+
+<script>
+console.log("MyFitnessPal Competitor Study Website Loaded");
+</script>
+
+</body>
+</html>
