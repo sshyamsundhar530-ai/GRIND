@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Food Nutrition Search</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #222;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+}
+
+header {
+    background: linear-gradient(120deg,#11998e,#38ef7d);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    margin-bottom: 10px;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #0001;
+}
+
+.search-box {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    background: #e8f8f1;
+    padding: 18px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.stat h3 {
+    color: #087c5c;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.stat h2 {
+    color: #11998e;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background: #11998e;
+    color: white;
+}
+
+tr:hover {
+    background: #e9f8f2;
+}
+
+.badge {
+    background: #d9f7e9;
+    color: #087c5c;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+}
+
+@media(max-width:600px) {
+    body { padding: 10px; }
+    .search-box { grid-template-columns: 1fr; }
+    header h1 { font-size: 23px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <h1>🥗 Smart Food Nutrition Search</h1>
+    <p>Search any food and view its nutrition information.</p>
+    <p>Calories • Protein • Carbs • Fat • Fiber</p>
+</header>
+
+<section class="panel">
+    <h2>🔍 Search Food Nutrition</h2>
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="foodSearch"
+            placeholder="Search food... Example: Idly, Dosa, Rice">
+
+        <select id="categoryFilter">
+            <option value="All">All Categories</option>
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch">Lunch</option>
+            <option value="Dinner">Dinner</option>
+            <option value="Fruits">Fruits</option>
+            <option value="Vegetables">Vegetables</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Drinks">Drinks</option>
+            <option value="Non-Veg">Non-Veg</option>
+        </select>
+    </div>
+
+    <p id="resultCount">Showing all foods</p>
+</section>
+
+<section class="stats">
+    <div class="stat">
+        <h3>🔥 Calories</h3>
+        <h2 id="calories">0</h2>
+    </div>
+
+    <div class="stat">
+        <h3>💪 Protein</h3>
+        <h2 id="protein">0 g</h2>
+    </div>
+
+    <div class="stat">
+        <h3>🍚 Carbs</h3>
+        <h2 id="carbs">0 g</h2>
+    </div>
+
+    <div class="stat">
+        <h3>🥑 Fat</h3>
+        <h2 id="fat">0 g</h2>
+    </div>
+
+    <div class="stat">
+        <h3>🌾 Fiber</h3>
+        <h2 id="fiber">0 g</h2>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>📋 Nutrition Data Table</h2>
+    <br>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Food Name</th>
+                    <th>Category</th>
+                    <th>Serving</th>
+                    <th>Calories</th>
+                    <th>Protein</th>
+                    <th>Carbs</th>
+                    <th>Fat</th>
+                    <th>Fiber</th>
+                </tr>
+            </thead>
+
+            <tbody id="foodTable"></tbody>
+        </table>
+    </div>
+</section>
+
+<footer>
+    <p>Smart Food Nutrition Management System</p>
+    <p>Student Project | Eat Healthy • Stay Healthy</p>
+</footer>
+
+</div>
+
+<script>
+
+// FOOD NUTRITION DATABASE
+// Approximate values per serving
+
+const foods = [
+    // Breakfast
+    {name:"Idly",category:"Breakfast",serving:"2 pieces",cal:116,protein:4,carbs:24,fat:0.5,fiber:1.5},
+    {name:"Dosa",category:"Breakfast",serving:"1 medium",cal:168,protein:4,carbs:28,fat:4,fiber:1.5},
+    {name:"Masala Dosa",category:"Breakfast",serving:"1 dosa",cal:250,protein:5,carbs:36,fat:9,fiber:3},
+    {name:"Pongal",category:"Breakfast",serving:"1 cup",cal:250,protein:7,carbs:38,fat:8,fiber:3},
+    {name:"Poori",category:"Breakfast",serving:"2 pieces",cal:300,protein:6,carbs:40,fat:13,fiber:2},
+    {name:"Upma",category:"Breakfast",serving:"1 cup",cal:200,protein:5,carbs:32,fat:6,fiber:3},
+    {name:"Idiyappam",category:"Breakfast",serving:"2 pieces",cal:180,protein:3,carbs:38,fat:1,fiber:2},
+    {name:"Appam",category:"Breakfast",serving:"2 pieces",cal:190,protein:4,carbs:38,fat:2,fiber:2},
+    {name:"Chapati",category:"Breakfast",serving:"2 pieces",cal:220,protein:7,carbs:40,fat:4,fiber:5},
+    {name:"Oats",category:"Breakfast",serving:"1 cup cooked",cal:154,protein:6,carbs:27,fat:3,fiber:4},
+    {name:"Puttu",category:"Breakfast",serving:"1 serving",cal:200,protein:4,carbs:42,fat:2,fiber:3},
+    {name:"Rava Dosa",category:"Breakfast",serving:"1 dosa",cal:190,protein:4,carbs:30,fat:6,fiber:2},
+
+    // Lunch
+    {name:"White Rice",category:"Lunch",serving:"1 cup cooked",cal:205,protein:4.3,carbs:45,fat:0.4,fiber:0.6},
+    {name:"Brown Rice",category:"Lunch",serving:"1 cup cooked",cal:216,protein:5,carbs:45,fat:1.8,fiber:3.5},
+    {name:"Sambar Rice",category:"Lunch",serving:"1 cup",cal:250,protein:8,carbs:42,fat:6,fiber:5},
+    {name:"Curd Rice",category:"Lunch",serving:"1 cup",cal:250,protein:7,carbs:40,fat:6,fiber:1},
+    {name:"Vegetable Rice",category:"Lunch",serving:"1 cup",cal:230,protein:5,carbs:38,fat:6,fiber:3},
+    {name:"Lemon Rice",category:"Lunch",serving:"1 cup",cal:250,protein:5,carbs:42,fat:7,fiber:2},
+    {name:"Tomato Rice",category:"Lunch",serving:"1 cup",cal:240,protein:5,carbs:40,fat:6,fiber:3},
+    {name:"Chicken Biryani",category:"Lunch",serving:"1 plate",cal:450,protein:25,carbs:55,fat:15,fiber:2},
+    {name:"Veg Biryani",category:"Lunch",serving:"1 plate",cal:350,protein:8,carbs:55,fat:10,fiber:5},
+    {name:"Fish Curry",category:"Lunch",serving:"1 serving",cal:180,protein:20,carbs:5,fat:9,fiber:1},
+
+    // Dinner
+    {name:"Wheat Chapati",category:"Dinner",serving:"2 pieces",cal:220,protein:7,carbs:40,fat:4,fiber:5},
+    {name:"Parotta",category:"Dinner",serving:"1 piece",cal:280,protein:5,carbs:38,fat:12,fiber:2},
+    {name:"Idly Sambar",category:"Dinner",serving:"2 idly + sambar",cal:200,protein:7,carbs:36,fat:3,fiber:4},
+    {name:"Vegetable Soup",category:"Dinner",serving:"1 cup",cal:80,protein:3,carbs:12,fat:2,fiber:3},
+    {name:"Ragi Dosa",category:"Dinner",serving:"2 pieces",cal:210,protein:6,carbs:35,fat:5,fiber:5},
+
+    // Fruits
+    {name:"Apple",category:"Fruits",serving:"1 medium",cal:95,protein:0.5,carbs:25,fat:0.3,fiber:4},
+    {name:"Banana",category:"Fruits",serving:"1 medium",cal:105,protein:1.3,carbs:27,fat:0.4,fiber:3},
+    {name:"Orange",category:"Fruits",serving:"1 medium",cal:62,protein:1.2,carbs:15,fat:0.2,fiber:3},
+    {name:"Mango",category:"Fruits",serving:"1 cup",cal:99,protein:1.4,carbs:25,fat:0.6,fiber:2.6},
+    {name:"Papaya",category:"Fruits",serving:"1 cup",cal:62,protein:0.7,carbs:16,fat:0.4,fiber:2.5},
+    {name:"Watermelon",category:"Fruits",serving:"1 cup",cal:46,protein:0.9,carbs:12,fat:0.2,fiber:0.6},
+    {name:"Grapes",category:"Fruits",serving:"1 cup",cal:104,protein:1.1,carbs:27,fat:0.2,fiber:1.4},
+    {name:"Guava",category:"Fruits",serving:"1 medium",cal:68,protein:2.6,carbs:14,fat:1,fiber:5.4},
+    {name:"Pomegranate",category:"Fruits",serving:"1/2 cup",cal:72,protein:1.5,carbs:16,fat:1,fiber:3.5},
+    {name:"Pineapple",category:"Fruits",serving:"1 cup",cal:82,protein:0.9,carbs:22,fat:0.2,fiber:2.3},
+
+    // Vegetables
+    {name:"Carrot",category:"Vegetables",serving:"1 medium",cal:25,protein:0.6,carbs:6,fat:0.1,fiber:1.7},
+    {name:"Potato",category:"Vegetables",serving:"1 medium",cal:130,protein:3,carbs:30,fat:0.2,fiber:2.2},
+    {name:"Broccoli",category:"Vegetables",serving:"1 cup",cal:55,protein:3.7,carbs:11,fat:0.6,fiber:5},
+    {name:"Spinach",category:"Vegetables",serving:"1 cup cooked",cal:41,protein:5.3,carbs:7,fat:0.5,fiber:4.3},
+    {name:"Tomato",category:"Vegetables",serving:"1 medium",cal:22,protein:1.1,carbs:4.8,fat:0.2,fiber:1.5},
+    {name:"Cucumber",category:"Vegetables",serving:"1 cup",cal:16,protein:0.7,carbs:4,fat:0.1,fiber:0.5},
+    {name:"Beetroot",category:"Vegetables",serving:"1 cup",cal:58,protein:2.2,carbs:13,fat:0.2,fiber:3.8},
+
+    // Non-Veg
+    {name:"Boiled Egg",category:"Non-Veg",serving:"1 large",cal:78,protein:6.3,carbs:0.6,fat:5.3,fiber:0},
+    {name:"Chicken Breast",category:"Non-Veg",serving:"100 g cooked",cal:165,protein:31,carbs:0,fat:3.6,fiber:0},
+    {name:"Fish",category:"Non-Veg",serving:"100 g cooked",cal:150,protein:22,carbs:0,fat:6,fiber:0},
+    {name:"Prawn",category:"Non-Veg",serving:"100 g cooked",cal:99,protein:24,carbs:0.2,fat:0.3,fiber:0},
+    {name:"Chicken Curry",category:"Non-Veg",serving:"1 serving",cal:240,protein:22,carbs:8,fat:13,fiber:1},
+
+    // Snacks
+    {name:"Peanuts",category:"Snacks",serving:"30 g",cal:170,protein:7,carbs:5,fat:14,fiber:2.5},
+    {name:"Almonds",category:"Snacks",serving:"30 g",cal:174,protein:6,carbs:6,fat:15,fiber:3.5},
+    {name:"Roasted Chickpeas",category:"Snacks",serving:"30 g",cal:120,protein:6,carbs:18,fat:2,fiber:5},
+    {name:"Popcorn",category:"Snacks",serving:"3 cups plain",cal:93,protein:3,carbs:19,fat:1,fiber:3.5},
+    {name:"Sundal",category:"Snacks",serving:"1 cup",cal:180,protein:9,carbs:27,fat:4,fiber:7},
+
+    // Drinks
+    {name:"Milk",category:"Drinks",serving:"1 cup",cal:122,protein:8,carbs:12,fat:5,fiber:0},
+    {name:"Buttermilk",category:"Drinks",serving:"1 cup",cal:40,protein:2,carbs:5,fat:1,fiber:0},
+    {name:"Orange Juice",category:"Drinks",serving:"1 cup",cal:112,protein:2,carbs:26,fat:0.5,fiber:0.5},
+    {name:"Tender Coconut Water",category:"Drinks",serving:"1 cup",cal:46,protein:2,carbs:9,fat:0.5,fiber:2}
+];
+
+// SEARCH FUNCTION
+function searchFoods() {
+
+    const search = document
+        .getElementById("foodSearch")
+        .value.toLowerCase().trim();
+
+    const category = document
+        .getElementById("categoryFilter").value;
+
+    const results = foods.filter(food => {
+
+        const matchName =
+            food.name.toLowerCase().includes(search);
+
+        const matchCategory =
+            category === "All" || food.category === category;
+
+        return matchName && matchCategory;
+    });
+
+    displayFoods(results);
+}
+
+// DISPLAY TABLE
+function displayFoods(results) {
+
+    const table = document.getElementById("foodTable");
+
+    document.getElementById("resultCount").textContent =
+        "Found " + results.length + " food items";
+
+    if (results.length === 0) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="8" class="empty">
+                    ❌ Food Not Found. Try another food name.
+                </td>
+            </tr>
+        `;
+
+        updateNutrition(null);
+        return;
+    }
+
+    table.innerHTML = results.map(food => `
+        <tr>
+            <td><b>${food.name}</b></td>
+            <td><span class="badge">${food.category}</span></td>
+            <td>${food.serving}</td>
+            <td>${food.cal} kcal</td>
+            <td>${food.protein} g</td>
+            <td>${food.carbs} g</td>
+            <td>${food.fat} g</td>
+            <td>${food.fiber} g</td>
+        </tr>
+    `).join("");
+
+    // One search result: show that food's values.
+    // Multiple results: show combined displayed values.
+    const total = results.reduce((sum,food) => {
+        sum.cal += food.cal;
+        sum.protein += food.protein;
+        sum.carbs += food.carbs;
+        sum.fat += food.fat;
+        sum.fiber += food.fiber;
+        return sum;
+    }, {cal:0,protein:0,carbs:0,fat:0,fiber:0});
+
+    updateNutrition(total);
+}
+
+// UPDATE NUTRITION CARDS
+function updateNutrition(total) {
+
+    document.getElementById("calories").textContent =
+        total ? total.cal : 0;
+
+    document.getElementById("protein").textContent =
+        total ? total.protein.toFixed(1) + " g" : "0 g";
+
+    document.getElementById("carbs").textContent =
+        total ? total.carbs.toFixed(1) + " g" : "0 g";
+
+    document.getElementById("fat").textContent =
+        total ? total.fat.toFixed(1) + " g" : "0 g";
+
+    document.getElementById("fiber").textContent =
+        total ? total.fiber.toFixed(1) + " g" : "0 g";
+}
+
+// EVENT LISTENERS
+document.getElementById("foodSearch")
+    .addEventListener("input", searchFoods);
+
+document.getElementById("categoryFilter")
+    .addEventListener("change", searchFoods);
+
+// SHOW ALL FOODS AT START
+displayFoods(foods);
+
+</script>
+</body>
+</html>
