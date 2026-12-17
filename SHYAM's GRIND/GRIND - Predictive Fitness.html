@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GRIND - Predictive Fitness</title>
+<meta name="claude:search" content="A fitness dashboard demo where you log food and weight, view a weight forecast and plateau check, and try what-if changes. Dark design with tabs and line charts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080a10;--surface:#11151f;--line:#252c39;--tx:#edf1f5;--mu:#8c96a6;--ac:#a4ff45;--green:#00d88a;--warn:#ffb347;--shadow:0 18px 50px #0003}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#142318 0,transparent 32%),radial-gradient(ellipse at 95% 40%,#0d1c20 0,transparent 28%),var(--bg);color:var(--tx);font:15px/1.55 'Segoe UI',Arial,sans-serif;padding:0 0 50px}
+main{max-width:1180px;margin:0 auto;padding:32px 28px 70px}
+h1,h2{font-family:'Segoe UI',Arial,sans-serif;font-weight:650;letter-spacing:-.035em}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.1}h2{font-size:21px;margin-bottom:15px}
+.sub{color:var(--mu);font-size:14px;margin:8px 0 26px}
+nav{position:sticky;top:0;z-index:5;background:#0c1018ed;border:1px solid var(--line);border-radius:12px;display:flex;justify-content:center;margin:0 0 30px;box-shadow:0 8px 24px #0003;backdrop-filter:blur(14px)}
+nav div{display:flex;width:100%;gap:4px;padding:6px}nav button{flex:1;background:transparent;color:var(--mu);border-radius:8px;padding:11px 14px;font-size:13px;transition:.2s}nav button:hover{color:var(--tx);background:#ffffff0a}nav button.on{color:var(--ac);background:#a4ff4512;box-shadow:inset 0 -2px var(--ac)}
+section{display:none}section.on{display:block;animation:appear .25s ease-out}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:linear-gradient(145deg,#121722,#0e121b);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:14px;box-shadow:var(--shadow)}
+.lab{color:var(--mu);font-size:12px;letter-spacing:.045em}.big{font-size:31px;font-weight:650;letter-spacing:-.04em;margin-top:4px}
+.bar{height:7px;border-radius:99px;background:#252d39;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--ac));border-radius:inherit;transition:width .3s}
+input,button{font:inherit;color:var(--tx)}input[type=text],input[type=number],textarea{width:100%;background:#090c12;border:1px solid #2a3240;border-radius:9px;padding:11px 12px;margin:5px 0 10px;outline:none;color:var(--tx)}input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #00d88a19}
+button{background:var(--ac);color:#10150c;border:0;border-radius:9px;padding:10px 16px;font-weight:650;cursor:pointer;transition:transform .18s,filter .18s}button:hover{filter:brightness(1.06);transform:translateY(-1px)}button.ghost{background:#ffffff08;color:var(--tx);border:1px solid var(--line)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.item button{flex:none;padding:3px 10px;background:transparent;color:var(--mu);border:1px solid var(--line)}
+.alert{border-color:#805c2e;color:var(--warn)}.ok{border-color:#315a3c}ul{padding-left:20px}li{margin:5px 0}input[type=range]{width:100%;accent-color:var(--green);margin:8px 0 16px}
+svg{width:100%;height:auto;display:block}.card svg{max-height:300px}.card b{font-weight:650}#home>.grid .card{min-height:112px}#home>.card{padding:21px 23px}#dI{line-height:1.75}#log>.card{max-width:860px}#log>button{margin-top:5px}#fcChart{padding:22px}#pl>button{margin-top:4px}
+.day-tabs{display:grid;grid-template-columns:repeat(7,minmax(70px,1fr));gap:8px;margin:0 0 16px}.day-tab{min-height:52px;background:#11151f;color:#8c96a6;border:1px solid #252c39;border-radius:10px;padding:8px 5px;font-size:12px}.day-tab small{display:block;color:#7e8898;font-size:9px;margin-top:2px}.day-tab.selected{color:#a4ff45;border-color:#526d37;background:#a4ff4510}.day-tab.finished{color:#00d88a}
+.task-detail{padding:22px 24px}.task-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:17px}.task-title-row h3{font-size:21px;margin:0 0 5px}.task-title-row p{color:#8c96a6;font-size:13px}.task-progress{white-space:nowrap;color:#a4ff45;font-size:12px}.day-task-list{list-style:none;padding:0;margin:0 0 18px}.day-task-list li{margin:0;border-top:1px solid #252c39}.day-task-label{display:flex;align-items:center;gap:12px;padding:14px 4px;cursor:pointer;color:#e4e8ee;font-size:14px}.day-task-label input{width:17px;height:17px;accent-color:#a4ff45;flex:none}.day-task-label input:checked+span{text-decoration:line-through;color:#8c96a6}.result-label{display:block;color:#8c96a6;font-size:12px;margin:14px 0 5px}.task-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#saveStatus{font-size:12px;color:#00d88a}
+.learning-lab{margin-top:14px}.lab-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.lab-head h3{font-size:17px;margin:0}.lab-head span{font-size:10px;color:#a4ff45;letter-spacing:.08em}.lab-output{min-height:46px;padding:12px;border:1px solid #252c39;border-radius:9px;background:#090c12;color:#dce5dc;font:12px/1.7 Consolas,monospace;white-space:pre-wrap;margin:12px 0}.lab-counter{font-size:42px;font-weight:700;color:#a4ff45;margin:8px 0 12px}.lab-list{list-style:none;padding:0;margin:12px 0 0}.lab-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #252c39;padding:10px 0;color:#e7ebf0}.lab-list button{padding:4px 10px}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){main{padding:24px 18px 60px}nav{overflow-x:auto;justify-content:flex-start}nav div{min-width:620px}nav button{padding:10px 8px;font-size:12px}.card{padding:17px}.grid{gap:10px}#home>.grid .card{min-height:100px}.day-tabs{grid-template-columns:repeat(4,minmax(60px,1fr))}.task-detail{padding:18px}}
+@media(max-width:460px){body{font-size:14px}.grid{grid-template-columns:1fr 1fr}.big{font-size:25px}main{padding-left:14px;padding-right:14px}.card{padding:15px;border-radius:12px}.row{gap:7px}nav div{min-width:580px}.day-tabs{grid-template-columns:repeat(4,minmax(55px,1fr));gap:6px}.day-tab{min-height:47px;font-size:11px}.task-title-row{display:block}.task-progress{display:inline-block;margin-top:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark}
+body{background:repeating-linear-gradient(135deg,transparent 0 22px,#ffffff05 22px 23px),radial-gradient(circle at 85% 0,#ff4d1f30,transparent 45%),#0b0b0d;color:#f4f4f5}
+main{max-width:920px;margin:0 auto}
+h1,h2,nav button,button{font-family:Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+h1{font-size:2.8rem;font-style:italic;border-left:8px solid #ff4d1f;padding-left:14px;line-height:1.1}
+.card{background:linear-gradient(160deg,#1a1a1f,#111114);border:1px solid #2c2c33;border-top:3px solid #ff4d1f;border-radius:8px}
+button{background:linear-gradient(90deg,#ff3d1f,#ff8a00);color:#0b0b0d;border:0;border-radius:6px;font-weight:700}
+button.ghost{background:#17171b;color:#f4f4f5;border:1px solid #ff4d1f}
+nav{background:#141417;border-color:#2c2c33;border-radius:8px}
+nav button{background:transparent;color:#a1a1aa}
+nav button.active,nav button.on,nav button[aria-selected="true"]{background:#ff4d1f;color:#0b0b0d;border-color:#ff4d1f}
+input:focus,button:focus-visible{outline:2px solid #ff8a00}
+svg [stroke="#a4ff45"],svg [stroke="#4dd6c8"]{stroke:#ff6a1f}
+svg [fill="#00d88a"],svg [fill="#4dd6c8"]:not(text){fill:#ff8a00}
+#lg{background:radial-gradient(circle at 50% 0,#ff4d1f40,transparent 55%),#0b0b0d!important}
+</style>
+</head>
+<body>
+<div id="lg" style="position:fixed;inset:0;z-index:50;background:#080a10;display:flex;align-items:center;justify-content:center;padding:20px">
+  <form id="lgF" class="card" style="width:100%;max-width:360px" autocomplete="off">
+    <h1>GRIND</h1>
+    <p class="sub">Log in to your dashboard</p>
+    <label class="lab" for="lgU">Username</label><input type="text" id="lgU" required>
+    <label class="lab" for="lgP">Password</label><input type="password" id="lgP" required style="width:100%;background:#090c12;border:1px solid #2a3240;border-radius:9px;padding:11px 12px;margin:5px 0 10px;color:var(--tx)">
+    <p id="lgE" role="alert" style="color:var(--warn);min-height:24px"></p>
+    <button type="submit" style="width:100%">Log in</button>
+  </form>
+</div>
+<main>
+<h1>GRIND</h1>
+<p class="sub">Log it. Forecast it. Fix the plateau.</p>
+<nav><div>
+  <button data-t="home" class="on">Home</button><button data-t="wo">Workouts</button><button data-t="log">Log</button><button data-t="fc">Forecast</button><button data-t="pl">Plateau</button><button data-t="wi">What-if</button>
+</div></nav>
+
+<section id="home" class="on">
+  <h2>Dashboard</h2>
+  <div class="grid">
+    <div class="card"><div class="lab">Weight</div><div class="big" id="dW">--</div></div>
+    <div class="card"><div class="lab">Log streak</div><div class="big" id="dS">0 days</div></div>
+  </div>
+  <div class="card"><div class="lab">Calories today</div><div class="big" id="dK">0 / 0</div><div class="bar"><i id="bK" style="width:0"></i></div></div>
+  <div class="card"><div class="lab">Protein today</div><div class="big" id="dP">0 / 0 g</div><div class="bar"><i id="bP" style="width:0"></i></div></div>
+  <div class="card" id="dI"></div>
+  
+</section>
+
+<section id="wo">
+  <h2>Workout tracker</h2>
+  <div id="woDays" style="display:flex;gap:6px;overflow-x:auto;margin-bottom:12px"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button id="woSave">Save workout</button><button class="ghost" id="woHist">History</button><button class="ghost" id="woClear">Clear</button></div>
+  <div id="woList"></div>
+</section>
+<section id="log">
+  <h2>Log</h2>
+  <div class="card">
+    <div class="lab">Food</div>
+    <input type="text" id="fN" placeholder="Chicken and rice">
+    <div class="row"><input type="number" id="fK" placeholder="kcal" min="0"><input type="number" id="fP" placeholder="protein g" min="0"></div>
+    <button id="addF">Add food</button>
+    <div id="fL" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <div class="lab">Bodyweight (kg)</div>
+    <div class="row"><input type="number" id="wV" placeholder="78.4" step="0.1" min="20"><button id="addW">Save weight</button></div>
+  </div>
+  <div class="card">
+    <div class="lab">Daily targets</div>
+    <div class="row"><input type="number" id="gK" placeholder="kcal"><input type="number" id="gP" placeholder="protein g"><input type="number" id="gT" placeholder="goal kg" step="0.1"></div>
+    <button class="ghost" id="saveG">Save targets</button>
+  </div>
+  <button class="ghost" id="demo">Load 28 days of demo data</button>
+  <button class="ghost" id="clear" style="margin-left:6px">Clear all</button>
+</section>
+
+<section id="fc">
+  <h2>Forecast</h2>
+  <div class="card" id="fcChart"></div>
+  <div class="card" id="moChart"></div>
+  <div class="grid">
+    <div class="card"><div class="lab">Rate</div><div class="big" id="fR">--</div></div>
+    <div class="card"><div class="lab">Goal date</div><div class="big" id="fG">--</div></div>
+  </div>
+  <p class="sub" id="fN2"></p>
+</section>
+
+<section id="pl">
+  <h2>Plateau</h2>
+  <div class="card" id="plS"></div>
+  <div class="card" id="plC"></div>
+  <button id="toWI">Try a fix in What-if</button>
+</section>
+
+<section id="wi">
+  <h2>What-if</h2>
+  <div class="card">
+    <div class="lab">Daily calories: <b id="vK"></b></div><input type="range" id="sK" min="1200" max="4500" step="50">
+    <div class="lab">Daily protein: <b id="vP"></b></div><input type="range" id="sP" min="40" max="300" step="5">
+    <div class="lab">Training days per week: <b id="vT"></b></div><input type="range" id="sT" min="0" max="7" step="1">
+  </div>
+  <div class="grid">
+    <div class="card"><div class="lab">Baseline in 8 weeks</div><div class="big" id="wB">--</div></div>
+    <div class="card"><div class="lab">Scenario in 8 weeks</div><div class="big" id="wS">--</div></div>
+  </div>
+  <div class="card" id="wN"></div>
+  <button class="ghost" id="wR">Reset sliders</button>
+</section>
+</main>
+
+
+
+<script>
+function say(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','alert');t.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:60;padding:12px;border-radius:10px;background:#1b2130;color:#edf1f5;text-align:center';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(say.id);say.id=setTimeout(()=>t.hidden=true,3000)}
+function twice(){if(Date.now()-(twice.at||0)<3000){twice.at=0;return true}twice.at=Date.now();say('Click again to delete all saved data.');return false}
+</script>
+<script>
+const KEY='grind-predictive-v1';
+const $=s=>document.querySelector(s);
+const DEFAULT_DAYS = [
+  { day: 1, topic: "Setup, Git, first pages", summary: "Install VS Code and Node. Learn JavaScript variables, functions, arrays, and objects. Solve five practice problems.", items: ["Install VS Code and Node.js", "Learn variables, functions, arrays, and objects", "Solve five practice problems"] },
+  { day: 2, topic: "DOM, forms, layout", summary: "Learn DOM selection and events. Build a click counter.", items: ["Use getElementById", "Handle click events", "Update textContent", "Build a click counter"] },
+  { day: 3, topic: "Saving data, Grid", summary: "Use localStorage with JSON.stringify / parse; make the counter survive refresh.", items: ["Save data with localStorage", "Use JSON.stringify() and JSON.parse()", "Refresh and confirm the counter value stays"] },
+  { day: 4, topic: "Rendering lists", summary: "Render arrays with template strings and build a to-do list saved in localStorage.", items: ["Render an array with template strings", "Build a to-do list", "Save the list in localStorage"] },
+  { day: 5, topic: "Mini-projects", summary: "Build a set logger: add a set, delete a set, and save it.", items: ["Build a set logger", "Add a set", "Delete a set", "Save the sets"] },
+  { day: 6, topic: "Project setup", summary: "Create localStorage get, set, and remove helpers with a profile prefix.", items: ["Create a storage get helper", "Create a storage set helper", "Create a storage remove helper", "Add a profile prefix to storage keys"] },
+  { day: 7, topic: "Review", summary: "Demo your completed work and merge to main.", items: ["Demo completed work", "Merge to main"] }
+].map(day => ({ ...day, result: "", items: day.items.map(text => ({ text, done: false })) }));
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+S=S||{w:[],f:[],g:{kcal:2500,p:150,target:75}};
+if (!Array.isArray(S.days)) S.days = DEFAULT_DAYS;
+if (!Array.isArray(S.todos)) S.todos = [];
+if (!Array.isArray(S.sets)) S.sets = [];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const iso=d=>d.toISOString().slice(0,10);
+const today=()=>iso(new Date());
+const dn=s=>Math.round(new Date(s)/864e5);
+const ago=d=>dn(today())-dn(d);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KCAL_PER_KG=7700;
+
+function reg(p){
+  const n=p.length;if(n<2)return null;
+  const mx=p.reduce((a,b)=>a+b.x,0)/n,my=p.reduce((a,b)=>a+b.y,0)/n;
+  let sxx=0,sxy=0;p.forEach(q=>{sxx+=(q.x-mx)**2;sxy+=(q.x-mx)*(q.y-my)});
+  if(!sxx)return null;
+  const m=sxy/sxx,b=my-m*mx;
+  const sd=Math.sqrt(p.reduce((a,q)=>a+(q.y-(m*q.x+b))**2,0)/Math.max(1,n-2));
+  return{m,b,sd};
+}
+const weights=days=>S.w.filter(r=>ago(r.d)<days).sort((a,b)=>a.d<b.d?-1:1).map(r=>({x:-ago(r.d),y:r.v}));
+const dayTotals=()=>{const o={};S.f.forEach(r=>{o[r.d]=o[r.d]||{k:0,p:0};o[r.d].k+=r.k;o[r.d].p+=r.p});return o};
+function avgIntake(days){
+  const t=dayTotals(),ks=Object.keys(t).filter(d=>ago(d)<days);
+  if(!ks.length)return null;
+  return{k:ks.reduce((a,d)=>a+t[d].k,0)/ks.length,p:ks.reduce((a,d)=>a+t[d].p,0)/ks.length,n:ks.length};
+}
+const latest=()=>S.w.length?[...S.w].sort((a,b)=>a.d<b.d?-1:1).slice(-1)[0].v:null;
+const fmt=(v,d=1)=>v==null?'--':v.toFixed(d);
+
+function streak(){
+  const t=dayTotals();let n=0,d=new Date();
+  if(!t[iso(d)])d.setDate(d.getDate()-1);
+  while(t[iso(d)]){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+
+function renderHome(){
+  const t=dayTotals()[today()]||{k:0,p:0},g=S.g;
+  $('#dW').textContent=latest()?fmt(latest())+' kg':'--';
+  $('#dS').textContent=streak()+' days';
+  $('#dK').textContent=Math.round(t.k)+' / '+g.kcal;
+  $('#dP').textContent=Math.round(t.p)+' / '+g.p+' g';
+  $('#bK').style.width=Math.min(100,t.k/g.kcal*100)+'%';
+  $('#bP').style.width=Math.min(100,t.p/g.p*100)+'%';
+  const r=reg(weights(14)),box=$('#dI');
+  if(!r||weights(14).length<4){box.className='card';box.innerHTML='<b>Insight</b><br><span class="lab">Log your weight 4 times in 14 days to unlock forecasts and plateau checks.</span>';}
+  else if(Math.abs(r.m*14)<0.3){box.className='card alert';box.innerHTML='<b>Plateau detected</b><br>Your weight has been flat for 14 days. Open Plateau for likely causes.';}
+  else{box.className='card ok';box.innerHTML='<b>On track</b><br>Trend: '+fmt(r.m*7,2)+' kg per week.';}
+}
+
+function renderLog(){
+  const rows=S.f.map((r,i)=>({...r,i})).filter(r=>r.d===today());
+  $('#fL').innerHTML=rows.length?rows.map(r=>'<div class="item"><span>'+esc(r.n)+' <span class="lab">'+r.k+' kcal, '+r.p+' g</span></span><button data-del="'+r.i+'" aria-label="Delete '+esc(r.n)+'">x</button></div>').join(''):'<span class="lab">Nothing logged today. Add your first meal.</span>';
+  $('#gK').value=S.g.kcal;$('#gP').value=S.g.p;$('#gT').value=S.g.target;
+}
+
+let activeTaskDay = 1;
+
+let day2Clicks = 0;
+
+function getDay3Count() {
+  try {
+    return JSON.parse(localStorage.getItem("grindDay3Counter") || '{"count":0}').count || 0;
+  } catch (error) { return 0; }
+}
+function setDay3Count(value) {
+  try { localStorage.setItem("grindDay3Counter", JSON.stringify({ count: value })); } catch (error) {}
+  const display = $("#day3Count");
+  if (display) display.textContent = value;
+}
+function renderDayActivity(day) {
+  if (day === 1) return '<div class="lab-head"><h3>JavaScript basics practice</h3><span>5 EXAMPLES</span></div><p class="lab">Run examples for variables, functions, arrays and objects.</p><button id="runDay1">Run examples</button><div id="day1Output" class="lab-output">Your five example results will appear here.</div>';
+  if (day === 2) return '<div class="lab-head"><h3>DOM click counter</h3><span>CLICK EVENTS</span></div><p class="lab">Try selecting an element and updating it with a click event.</p><div class="lab-counter" id="day2Count">' + day2Clicks + '</div><button id="day2Increase">Increase</button> <button class="ghost" id="day2Reset">Reset</button>';
+  if (day === 3) return '<div class="lab-head"><h3>Counter that survives refresh</h3><span>LOCAL STORAGE</span></div><p class="lab">Count is saved as JSON in localStorage. Refresh to confirm.</p><div class="lab-counter" id="day3Count">' + getDay3Count() + '</div><button id="day3Increase">Increase & save</button> <button class="ghost" id="day3Reset">Reset</button>';
+  if (day === 4) return '<div class="lab-head"><h3>Saved to-do list</h3><span>RENDERING LISTS</span></div><p class="lab">Add an item. It stays saved after refresh.</p><div class="row"><input type="text" id="todoInput" placeholder="Add a task"><button id="addTodo">Add task</button></div><ul class="lab-list">' + (S.todos.length ? S.todos.map((todo,index) => '<li><span>' + esc(todo) + '</span><button class="ghost" data-delete-todo="' + index + '">Delete</button></li>').join('') : '<li class="lab">No tasks added yet.</li>') + '</ul>';
+  if (day === 5) return '<div class="lab-head"><h3>Workout set logger</h3><span>MINI-PROJECT</span></div><p class="lab">Add and delete sets; the list is saved in your browser.</p><div class="row"><input type="text" id="setExercise" placeholder="Exercise"><input type="number" id="setReps" placeholder="Reps" min="1"><button id="addSet">Add set</button></div><ul class="lab-list">' + (S.sets.length ? S.sets.map((set,index) => '<li><span>' + esc(set.exercise) + ' - ' + set.reps + ' reps</span><button class="ghost" data-delete-set="' + index + '">Delete</button></li>').join('') : '<li class="lab">No sets logged yet.</li>') + '</ul>';
+  return '<div class="lab-head"><h3>More practice</h3><span>WEEK 1</span></div><p class="lab">More interactive examples will be added here.</p>';
+}
+function renderTasks() {
+  const visibleDays = S.days.filter(day => day.day <= 5);
+  const titles = {1:"JavaScript Foundations",2:"DOM Counter",3:"Persistent Counter",4:"Saved To-do List",5:"Workout Set Logger"};
+  const descriptions = {
+    1:"Explore variables, functions, arrays, objects and filtering with examples.",
+    2:"Use a button click event to update a value on the page.",
+    3:"Save a counter in browser storage so it survives a refresh.",
+    4:"Add and remove items from a list that stays saved.",
+    5:"Log workout sets and keep the list saved in your browser."
+  };
+  const tabNames = {1:"JS Basics",2:"DOM Counter",3:"Saved Counter",4:"To-do List",5:"Set Logger"};
+  const tabs = visibleDays.map(day =>
+    '<button class="day-tab ' + (day.day === activeTaskDay ? 'selected' : '') + '" data-day="' + day.day + '">' + tabNames[day.day] + '<small>Practice</small></button>'
+  ).join('');
+
+  $('#dayTaskPanel').innerHTML =
+    '<div class="day-tabs" aria-label="Choose a practice day">' + tabs + '</div>' +
+    '<div class="card task-detail">' +
+      '<div class="task-title-row"><div><h3>' + titles[activeTaskDay] + '</h3><p>' + descriptions[activeTaskDay] + '</p></div></div>' +
+      '<div class="card learning-lab">' + renderDayActivity(activeTaskDay) + '</div>' +
+    '</div>';
+}
+function chart(hist,r,future){
+  const W=340,H=190,pad=28,x0=-28,x1=future;
+  const pts=hist.map(p=>p.y);
+  const proj=[],band=[];
+  for(let x=0;x<=x1;x+=x1/8){const y=r.m*x+r.b;proj.push([x,y]);band.push([x,y,r.sd*1.5+Math.abs(x)*0.01])}
+  const all=pts.concat(band.flatMap(b=>[b[1]-b[2],b[1]+b[2]]),[S.g.target]);
+  const lo=Math.min(...all)-.5,hi=Math.max(...all)+.5;
+  const X=x=>pad+(x-x0)/(x1-x0)*(W-pad-8),Y=y=>H-pad-(y-lo)/(hi-lo)*(H-pad-12);
+  const up=band.map(b=>X(b[0])+','+Y(b[1]+b[2])).join(' '),dn_=band.slice().reverse().map(b=>X(b[0])+','+Y(b[1]-b[2])).join(' ');
+  const line=hist.map(p=>X(p.x)+','+Y(p.y)).join(' ');
+  const pr=proj.map(p=>X(p[0])+','+Y(p[1])).join(' ');
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Weight history and 8 week forecast">'+
+   '<polygon points="'+up+' '+dn_+'" fill="#4dd6c8" opacity=".15"/>'+
+   '<line x1="'+X(0)+'" x2="'+X(0)+'" y1="8" y2="'+(H-pad)+'" stroke="#26263a" stroke-dasharray="3 3"/>'+
+   '<line x1="'+pad+'" x2="'+(W-8)+'" y1="'+Y(S.g.target)+'" y2="'+Y(S.g.target)+'" stroke="#ffb347" stroke-dasharray="2 4"/>'+
+   '<text x="'+(W-10)+'" y="'+(Y(S.g.target)-4)+'" fill="#ffb347" font-size="11" text-anchor="end">goal '+S.g.target+'</text>'+
+   '<polyline points="'+line+'" fill="none" stroke="#ececf4" stroke-width="2"/>'+
+   '<polyline points="'+pr+'" fill="none" stroke="#4dd6c8" stroke-width="2" stroke-dasharray="5 4"/>'+
+   '<text x="'+pad+'" y="'+(H-8)+'" fill="#8a8aa3" font-size="11">28 days ago</text>'+
+   '<text x="'+X(0)+'" y="'+(H-8)+'" fill="#8a8aa3" font-size="11" text-anchor="middle">today</text>'+
+   '<text x="'+(W-8)+'" y="'+(H-8)+'" fill="#8a8aa3" font-size="11" text-anchor="end">+8 wks</text>'+
+   '<text x="2" y="'+Y(hi-.5)+'" fill="#8a8aa3" font-size="11">'+fmt(hi-.5)+'</text>'+
+   '<text x="2" y="'+Y(lo+.5)+'" fill="#8a8aa3" font-size="11">'+fmt(lo+.5)+'</text></svg>';
+}
+
+function weekly(h,r){
+  const pts=[];
+  for(let w=3;w>=0;w--){const a=h.filter(q=>Math.floor(-q.x/7)===w);if(a.length)pts.push({i:3-w,v:a.reduce((t,q)=>t+q.y,0)/a.length,l:'W'+(4-w)})}
+  const fc=[1,2,3,4].map(n=>({i:3+n,v:r.m*n*7+r.b,l:'+'+n+'w'}));
+  const all=pts.concat(fc).map(q=>q.v),lo=Math.min(...all)-.5,hi=Math.max(...all)+.5;
+  const X=i=>26+i*41,Y=v=>160-(v-lo)/(hi-lo)*130;
+  const line=a=>a.map(q=>X(q.i)+','+Y(q.v)).join(' ');
+  let g='<polyline points="'+line(pts)+'" fill="none" stroke="#ececf4" stroke-width="2"/><polyline points="'+line(pts.slice(-1).concat(fc))+'" fill="none" stroke="#4dd6c8" stroke-width="2" stroke-dasharray="5 4"/>';
+  pts.concat(fc).forEach(q=>{g+='<circle cx="'+X(q.i)+'" cy="'+Y(q.v)+'" r="3.5" fill="'+(q.i<4?'#ececf4':'#4dd6c8')+'"/><text x="'+X(q.i)+'" y="'+(Y(q.v)-9)+'" font-size="10" text-anchor="middle" fill="#edf1f5">'+fmt(q.v)+'</text><text x="'+X(q.i)+'" y="182" font-size="10" text-anchor="middle" fill="#8a8aa3">'+q.l+'</text>'});
+  return '<svg viewBox="0 0 340 190" role="img" aria-label="Weekly average weight and 4 week forecast">'+g+'</svg>';
+}
+function renderForecast(){
+  let h=weights(28),r=reg(h);
+  const sample=!r||h.length<5;
+  if(sample){h=[79.8,79.7,79.7,79.7,79.6,79.5,79.6,79.4,79.5,79.3,79.3,79.2,79.2,79.1,79.1,78.8,78.8,78.9,78.7,78.7,78.7,78.6,78.4,78.5,78.1,78.0,77.9,77.7].map((y,i)=>({x:i-27,y}));r=reg(h)}
+  $('#fcChart').innerHTML='<b>Weekly weight (kg)</b><div class="lab">'+(sample?'Sample data':'Your logs, weekly average')+'</div>'+weekly(h,r);
+  $('#fR').textContent=(r.m*7>=0?'+':'')+fmt(r.m*7,2)+' kg/wk';
+  const cur=r.b,tg=S.g.target,need=tg-cur;
+  let g='--';
+  if(Math.abs(r.m)>0.002&&need/r.m>0&&need/r.m<730){const d=new Date();d.setDate(d.getDate()+Math.round(need/r.m));g=d.toLocaleDateString(undefined,{day:'numeric',month:'short'})}
+  else if(Math.abs(need)<0.3)g='Reached';
+  $('#fG').textContent=g;
+  $('#fN2').textContent=(sample?'Sample data. ':'')+'Linear trend from '+h.length+' weigh-ins. Dashed line is the forecast. Forecasts are estimates, not guarantees.';
+}
+
+function renderPlateau(){
+  const h=weights(14),r=reg(h),a=avgIntake(14),box=$('#plS'),c=$('#plC');
+  if(!r||h.length<4){box.className='card';box.innerHTML='<b>Not enough data</b><br><span class="lab">Log 4 or more weights in the last 14 days.</span>';c.innerHTML='';return}
+  const chg=r.m*14,flat=Math.abs(chg)<0.3;
+  box.className='card '+(flat?'alert':'ok');
+  box.innerHTML=flat?'<b>Plateau detected</b><br>Change over 14 days: '+fmt(chg,2)+' kg':'<b>No plateau</b><br>Change over 14 days: '+fmt(chg,2)+' kg';
+  const causes=[];
+  if(a){
+    if(a.k<S.g.kcal*0.9)causes.push('Calories average '+Math.round(a.k)+', below your '+S.g.kcal+' target. Your body may have adapted.');
+    if(a.p<S.g.p*0.9)causes.push('Protein averages '+Math.round(a.p)+' g, below your '+S.g.p+' g target.');
+    if(a.n<10)causes.push('You logged food on only '+a.n+' of 14 days, so the data is patchy.');
+  }else causes.push('No food logs in the last 14 days.');
+  if(!causes.length)causes.push('Intake looks on target. Consider training volume, sleep or a deload week.');
+  c.innerHTML='<b>'+(flat?'Likely causes':'Notes')+'</b><ul>'+causes.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(flat?'<b>Suggested actions</b><ul><li>Change calories by 150 to 250 kcal.</li><li>Take a deload week, then raise volume.</li><li>Change your rep range.</li></ul>':'');
+}
+
+function wiBase(){
+  const a=avgIntake(14),r=reg(weights(28)),k=a?a.k:S.g.kcal;
+  const slope=r?r.m:0,maint=k-slope*KCAL_PER_KG;
+  return{k,p:a?a.p:S.g.p,maint,slope,w:latest()||75};
+}
+function resetSliders(){const b=wiBase();$('#sK').value=Math.round(b.k/50)*50;$('#sP').value=Math.round(b.p/5)*5;$('#sT').value=4;renderWI()}
+function renderWI(){
+  const b=wiBase(),k=+$('#sK').value,p=+$('#sP').value,t=+$('#sT').value;
+  $('#vK').textContent=k+' kcal';$('#vP').textContent=p+' g';$('#vT').textContent=t;
+  const base=b.w+b.slope*56;
+  const bal=k-(b.maint+(t-4)*150);
+  const scen=b.w+bal*56/KCAL_PER_KG;
+  $('#wB').textContent=fmt(base)+' kg';$('#wS').textContent=fmt(scen)+' kg';
+  const d=scen-base,perKg=p/b.w;
+  $('#wN').innerHTML='Scenario is <b>'+(d>=0?'+':'')+fmt(d)+' kg</b> versus baseline. Estimated maintenance: '+Math.round(b.maint)+' kcal/day.'+
+   (perKg<1.6?'<br><span style="color:var(--warn)">Protein is '+fmt(perKg,2)+' g per kg. Aim for 1.6 g per kg or more to protect muscle.</span>':'');
+}
+
+function show(t){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  scrollTo(0,0);renderAll();
+}
+function renderAll(){renderHome();renderLog();renderForecast();renderPlateau();renderWI()}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+$('#addF').onclick=()=>{
+  const n=$('#fN').value.trim(),k=+$('#fK').value,p=+$('#fP').value||0;
+  if(!n||!(k>=0)||$('#fK').value===''){say('Enter a food name and calories.');return}
+  S.f.push({d:today(),n,k,p});save();$('#fN').value=$('#fK').value=$('#fP').value='';renderAll();
+};
+$('#fL').onclick=e=>{const i=e.target.dataset.del;if(i!==undefined){S.f.splice(+i,1);save();renderAll()}};
+$('#addW').onclick=()=>{
+  const v=+$('#wV').value;if(!(v>20)){say('Enter a weight in kg.');return}
+  S.w=S.w.filter(r=>r.d!==today());S.w.push({d:today(),v});save();$('#wV').value='';renderAll();
+};
+$('#saveG').onclick=()=>{S.g={kcal:+$('#gK').value||2500,p:+$('#gP').value||150,target:+$('#gT').value||75};save();renderAll()};
+$('#demo').onclick=()=>{
+  S.w=[];S.f=[];
+  for(let i=27;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);const ds=iso(d),idx=27-i;
+    const base=idx<14?80-idx*0.09:78.8;
+    S.w.push({d:ds,v:+(base+Math.sin(idx*1.7)*0.15).toFixed(1)});
+    S.f.push({d:ds,n:'Breakfast',k:650,p:35},{d:ds,n:'Lunch',k:850,p:50},{d:ds,n:'Dinner',k:750+(idx%5)*20,p:40});
+  }
+  S.g={kcal:2500,p:150,target:75};save();resetSliders();renderAll();
+};
+$('#clear').onclick=()=>{if(twice()){S={w:[],f:[],g:{kcal:2500,p:150,target:75},days:DEFAULT_DAYS,todos:[],sets:[]};save();resetSliders();renderAll()}};
+$('#toWI').onclick=()=>{const b=wiBase();show('wi');$('#sK').value=Math.min(4500,Math.round((b.k+200)/50)*50);renderWI()};
+['sK','sP','sT'].forEach(id=>$('#'+id).oninput=renderWI);
+$('#wR').onclick=resetSliders;
+// demo entry, added once a day if nothing is logged yet
+if(S.seeded!==today()){
+  if(!S.f.some(r=>r.d===today()))S.f.push({d:today(),n:'Chicken and rice',k:600,p:40});
+  if(!S.w.some(r=>r.d===today()))S.w.push({d:today(),v:77.7});
+  S.seeded=today();save();
+}
+resetSliders();renderAll();
+</script>
+<script>
+(function(){
+const lg=document.getElementById('lg'),app=document.querySelector('main'),f=document.getElementById('lgF');
+app.inert=true;document.getElementById('lgU').focus();
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(document.getElementById('lgU').value.trim()==='admin'&&document.getElementById('lgP').value==='grind123'){
+    lg.style.display='none';app.inert=false;f.reset();document.getElementById('lgE').textContent='';scrollTo(0,0);
+  }else document.getElementById('lgE').textContent='Wrong username or password. Try again.';
+});
+const out=document.createElement('button');
+out.className='ghost';out.textContent='Log out';out.style.cssText='float:right;margin-top:6px';
+out.onclick=()=>{lg.style.display='flex';app.inert=true;document.getElementById('lgU').focus()};
+app.prepend(out);
+})();
+</script>
+<script>
+(function(){
+const v=[80.0, 79.9, 79.8, 79.7, 79.7, 79.7, 79.6, 79.5, 79.6, 79.4, 79.5, 79.3, 79.3, 79.2, 79.2, 79.1, 79.1, 78.8, 78.8, 78.9, 78.7, 78.7, 78.7, 78.6, 78.4, 78.5, 78.1, 78.0, 77.9, 77.7],lo=Math.min(...v)-.3,hi=Math.max(...v)+.3;
+const X=i=>34+i*(296/29),Y=n=>160-(n-lo)/(hi-lo)*145;
+let g='';
+[hi-.3,(hi+lo)/2,lo+.3].forEach(n=>{g+='<line x1="34" x2="330" y1="'+Y(n)+'" y2="'+Y(n)+'" stroke="#252c39"/><text x="2" y="'+(Y(n)+4)+'" font-size="10" fill="#8a8aa3">'+n.toFixed(1)+'</text>'});
+g+='<polyline fill="none" stroke="#a4ff45" stroke-width="2" points="'+v.map((n,i)=>X(i)+','+Y(n)).join(' ')+'"/>';
+v.forEach((n,i)=>{g+='<circle cx="'+X(i)+'" cy="'+Y(n)+'" r="2" fill="#00d88a"/>'});
+g+='<text x="34" y="180" font-size="10" fill="#8a8aa3">30 days ago</text><text x="330" y="180" font-size="10" text-anchor="end" fill="#8a8aa3">today</text>';
+const avg=v.reduce((a,b)=>a+b,0)/v.length;
+document.getElementById('moChart').innerHTML='<b>1 month report (kg)</b><div class="lab">Sample data</div><svg viewBox="0 0 340 185" role="img" aria-label="Sample weight for 30 days">'+g+'</svg><div class="lab">Start '+v[0].toFixed(1)+' kg, now '+v[29].toFixed(1)+' kg, change '+(v[29]-v[0]).toFixed(1)+' kg, average '+avg.toFixed(1)+' kg</div>';
+})();
+</script>
+<script>
+(function(){
+const P={'Mon Push':['Bench Press','Shoulder Press','Triceps Pushdown','Incline Bench Press','Lateral Raise','Overhead Triceps Extension'],'Tue Pull':['Lat Pulldown','Barbell Row','Biceps Curl','Seated Cable Row','Face Pull','Hammer Curl'],'Wed Legs + Abs':['Squat','Leg Press','Hanging Leg Raise','Leg Extension','Leg Curl','Standing Calf Raise'],'Thu Chest + Back':['Incline Dumbbell Press','Pull Up','Cable Fly','Chest Dip','T-Bar Row','Straight Arm Pulldown'],'Fri Arms + Delts':['Hammer Curl','Skull Crusher','Lateral Raise','Preacher Curl','Rear Delt Fly','Arnold Press'],'Sat Legs + Abs':['Romanian Deadlift','Walking Lunge','Cable Crunch','Hip Thrust','Bulgarian Split Squat','Plank'],'Sun Recovery':['Stretching','Light Walk','Foam Rolling','Yoga']};
+const names=Object.keys(P),$id=i=>document.getElementById(i);
+let day=names[(new Date().getDay()+6)%7],data={sets:{},hist:[]};
+try{data=JSON.parse(localStorage.getItem('grindWo'))||data}catch(e){}
+const keep=()=>{try{localStorage.setItem('grindWo',JSON.stringify(data))}catch(e){}};
+const sets=n=>data.sets[day+'|'+n]||(data.sets[day+'|'+n]=[['',''],['',''],['','']]);
+function draw(){
+  $id('woDays').innerHTML=names.map(n=>'<button class="'+(n===day?'':'ghost')+'" style="white-space:nowrap" data-day="'+n+'">'+n+'</button>').join('');
+  $id('woList').innerHTML=P[day].map((n,e)=>'<div class="card" style="margin-bottom:12px"><b>'+n+'</b>'+sets(n).map((s,i)=>'<div style="display:grid;grid-template-columns:28px 1fr 1fr 60px 40px;gap:6px;align-items:center;margin-top:8px"><span>S'+(i+1)+'</span>'+[0,1].map(c=>'<input type="number" min="0" placeholder="'+(c?'reps':'kg')+'" aria-label="'+(c?'reps':'kg')+'" value="'+s[c]+'" data-e="'+e+'" data-i="'+i+'" data-c="'+c+'" style="min-width:0;width:100%;margin:0">').join('')+'<span id="v'+e+'_'+i+'">'+(s[0]*s[1]||'-')+'</span><button class="ghost" data-del="'+e+'_'+i+'" aria-label="Delete set" style="padding:6px">×</button></div>').join('')+'<button class="ghost" data-add="'+e+'" style="width:100%;margin-top:10px">+ Add set</button></div>').join('');
+}
+$id('wo').addEventListener('input',ev=>{const d=ev.target.dataset;if(d.c===undefined)return;const s=sets(P[day][d.e])[d.i];s[d.c]=ev.target.value;$id('v'+d.e+'_'+d.i).textContent=s[0]*s[1]||'-';keep()});
+$id('wo').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.day){day=d.day;draw()}
+  else if(d.add){sets(P[day][d.add]).push(['','']);keep();draw()}
+  else if(d.del){const [e,i]=d.del.split('_');sets(P[day][e]).splice(i,1);keep();draw()}
+  else if(b.id==='woSave'){const vol=P[day].reduce((t,n)=>t+sets(n).reduce((a,s)=>a+s[0]*s[1],0),0);if(!vol){say('Enter kg and reps first.');return}data.hist.unshift(new Date().toLocaleDateString('en-IN')+' '+day+': '+vol+' kg');keep();say('Workout saved.')}
+  else if(b.id==='woHist'){say(data.hist.slice(0,3).join(' | ')||'No saved workouts yet.')}
+  else if(b.id==='woClear'){P[day].forEach(n=>delete data.sets[day+'|'+n]);keep();draw()}
+});
+draw();
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
